@@ -15,10 +15,10 @@ Lysbildene i L2 og L3 er for det meste figurer. Her står temaene de lister opp,
 - **Open collector/drain**: Utgangen kan bare trekke linjen lavt, og en ekstern pull-up gir høyt nivå. Flere slike utganger på én linje gir **wired-AND** (linjen er lav hvis én trekker). Det er grunnlaget for I2C og en god modell for CANs dominante og recessive nivå. Eksempel: induktiv nærhetssensor med open collector-utgang for turtallsmåling (L3 lysbilde 7).
 - **Source/sink**: Om en pinne leverer strøm ut (source) eller tar strøm inn (sink). Det har betydning når en LED drives fra en MCU (L3 lysbilde 8, «eksempel fra en eksamen», detaljene står i en figur).
 - **Tri-state** (tre-tilstandslogikk): høy, lav eller høyimpedans. Det lar flere enheter dele en buss.
-- **Maskinvaredesign for AVR** (appnotat AVR042, s. 4–6):
+- **Maskinvaredesign for AVR** (appnotat AVR042):
   - Hver VCC/GND-pinnepar får sin egen avkobling. Den analoge forsyningen (AVCC) og AREF avkobles separat, typisk med 100 nF.
   - Har kretsen egen analog jord, kobles analog og digital jord sammen i ett punkt ved forsyningen.
-  - **Reset**: RESET-pinnen har en intern pull-up, men den kan være for svak i støyfulle omgivelser, slik at kretsen resetter av seg selv. Anbefalt krets er en ekstern pull-up på ca. 4,7 kΩ til VCC og ca. 100 nF til jord, eventuelt med en diode, plassert nær pinnen.
+  - **Reset**: RESET-pinnen har en intern pull-up, men den kan være for svak i støyfulle omgivelser, slik at kretsen resetter av seg selv. Anbefalt krets er en ekstern pull-up på ca. 4,7 kΩ til VCC og ca. 100 nF til jord, eventuelt med en diode.
 - **Galvanisk isolasjon**: Bryter den elektriske forbindelsen, f.eks. med optokobler, for å unngå jordsløyfer og ulike jordpotensialer.
 
 ## Strømforsyning
