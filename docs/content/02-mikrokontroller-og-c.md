@@ -1,6 +1,6 @@
 # 02 Mikrokontroller, GPIO, modulær C og debugging
 
-**Kilder:** `Lecture_1_Aug19.pdf` (lysbilde 13–18), `Lecture_5_Sep11.pdf` (lysbilde 3–9), `Lecture_6_Sep23.pdf` (lysbilde 2–3), `TTK4155 Lab Lecture 1.pdf`, `TTK4155 Lab Lecture 3.pdf` (node 2), `TTK4155 Lab Lecture 4.pdf` (PIO), labmanual 6.1.5 kap. 2.1–2.2 (s. 16–23), Catsoulis kap. 1–2 og 15 (via leselista).
+**Kilder:** `Lecture_1_Aug19.pdf` (lysbilde 13–18), `Lecture_5_Sep11.pdf` (lysbilde 3–9), `Lecture_6_Sep23.pdf` (lysbilde 2–3), `TTK4155 Lab Lecture 1.pdf`, `TTK4155 Lab Lecture 3.pdf` (node 2), `TTK4155 Lab Lecture 4.pdf` (PIO), labmanual 6.1.5 kap. 2.1–2.2 (s. 16–23), Catsoulis kap. 1–2 og 15 (via leselista), `Microcontroller ATmega162.pdf` (s. 1–4, 14), `Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf` (s. 1–2, 38–39), `Low Power Techniques for Atmel SMART ARM.pdf`, `Atmel-ICE Userguide.pdf`.
 
 ## Innvevde systemer
 
@@ -32,6 +32,7 @@ L5 lysbilde 3–7:
 L5 lysbilde 8–9, LL1, labmanual s. 17 og 29:
 
 - 8-bit AVR, Harvard, ingen FPU (flyttall er dyrt). Den har 16-bit dataadresser, altså 64 kB adresserom.
+- **Fra databladet** (s. 1–4): 16 KB Flash, 512 byte EEPROM, 1 KB intern SRAM, 35 I/O-linjer, 32 arbeidsregistre, JTAG for feilsøking og 5 sovemoduser. RISC-kjernen utfører de fleste instruksjoner på én klokkesyklus og gir opptil ca. 1 MIPS per MHz.
 - **Byggeblokker**: CPU, minne, buss, klokkesystem, avbruddssystem, periferi og I/O-porter.
 - **Periferi**: 4 timere (T0 8-bit, T2 8-bit asynkron/RTC, T1 og T3 16-bit), 2 USART, SPI, analog komparator og eksternt minnegrensesnitt (XMEM). Timerne står for 12 av totalt 28 avbruddskilder (L5 lysbilde 9).
 - **Porter A–E** (8 pinner hver), de fleste med alternative funksjoner. XMEM bruker port A, port C og PD6/PD7 (labmanual s. 17).
@@ -41,6 +42,16 @@ L5 lysbilde 8–9, LL1, labmanual s. 17 og 29:
 LL3, LL4, labmanual s. 17–19 og 42–44:
 
 - ARM Cortex-M3, 32-bit, **3,3 V logikk som ikke tåler 5 V**.
+- **Fra databladet** (s. 1–2): opptil 84 MHz, 512 KB Flash og 100 KB SRAM og drift fra 1,62–3,6 V. Periferi som brukes i labben: 2 CAN-kontrollere (8 mailbokser hver), 9 timer-kanaler på 32 bit (med kvadraturdekoder), 8 PWM-kanaler på 16 bit, 16-kanals 12-bit ADC (1 Msps) og 2-kanals 12-bit DAC.
+- **Peripheral-ID** (tabell 9-1, brukes både for PMC-klokken og NVIC):
+
+| ID | Enhet | ID | Enhet |
+| --- | --- | --- | --- |
+| 11–14 | PIOA–PIOD | 36 | PWM |
+| 27–35 | TC0–TC8 (TC2-blokken er kanal 6–8) | 37 / 38 | ADC / DACC |
+| 43 / 44 | CAN0 / CAN1 | | |
+
+- **Lavenergimoduser** (databladet og appnotat AT11489): Kretsen har modusene Sleep, Wait og Backup. Fra Wait våkner den på under 10 µs. Strøm spares også ved lavere spenning og frekvens, ved å slå av ubrukte periferiklokker i PMC og ved å sette opp ubrukte pinner riktig.
 - **PMC** (Power Management Controller): Klokken til hver periferi må slås på (`PMC->PMC_PCERn |= 1 << PID`), ellers virker den ikke. LL3 og labmanual kaller dette en «felle».
 - **PIO**: opptil 32 pinner per port. `PIO_PER`/`PIO_PDR` gir pinnen til PIO eller til en periferi. `PIO_ABSR` velger periferi A eller B. `PIO_SODR`/`PIO_CODR` setter og nullstiller utganger, og `PIO_PDSR` leser pinner.
 - Integrert CAN, PWM-modul, 12-bit ADC og timer/counter med kvadraturdekoder.
@@ -117,6 +128,7 @@ uint8_t can_motta(can_melding_t *m);         /* 1 = fikk */
 LL1, labmanual 2.2.8–2.2.9 (s. 22–23):
 
 - **Maskinvare**: Slå av strømmen før du endrer noe. Sjekk strøm, jord og løse ledninger med multimeter først. Bruk oscilloskop på signaler som endrer seg, og det kan dekode UART, RS-232 og CAN. Sjekk at TX og RX er krysset, og at JTAG er riktig koblet.
+- **Atmel-ICE** (brukerveiledningen s. 1–4): programmerer og feilsøker 8-bit AVR via JTAG eller debugWIRE (programmering også via SPI/ISP), og SAM Cortex-M via SWD eller JTAG. Den tåler målspenning 1,62–5,5 V, og kontakten er en 10-pins 50-mil JTAG.
 - **Programvare**: Microchip Studio eller GDB via Atmel-ICE (JTAG) med brytepunkter, `watch`, `step` og `next`. Skru av optimalisering (`-O0`) når du stepper. printf over UART og egne feilmeldinger.
 - Stakken kan vokse inn i heapen uten at noe varsler. Hold god margin på minnebruken (labmanual s. 27–28).
 
