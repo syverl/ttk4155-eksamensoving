@@ -41,7 +41,7 @@
       try { window.localStorage.setItem(nokkel, JSON.stringify(verdi)); } catch (e) { /* bare i minnet */ }
     }
   };
-  var N_PLAN = 'ttk4155-plan', N_OPPG = 'ttk4155-oppgaver', N_TEMA = 'ttk4155-tema', N_QUIZ = 'ttk4155-quiz';
+  var N_PLAN = 'ttk4155-plan', N_OPPG = 'ttk4155-oppgaver', N_TEMA = 'ttk4155-tema', N_QUIZ = 'ttk4155-quiz', N_SIST = 'ttk4155-sist';
 
   /* ---------- Henting med hurtigbuffer ---------- */
   var buffer = {}, ruteNr = 0;
@@ -75,6 +75,13 @@
       .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'seksjon';
+  }
+  // Fargeskala for mestring: lav = mørk lilla/blå, høy = gulgrønn (viridis)
+  var SKALA = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+  function mestringFarge(andel) {
+    var t = Math.max(0, Math.min(1, andel)) * 4, i = Math.min(3, Math.floor(t)), f = t - i;
+    var c = SKALA[i].map(function (v, k) { return Math.round(v + (SKALA[i + 1][k] - v) * f); });
+    return { bg: 'rgb(' + c.join(',') + ')', fg: andel < 0.55 ? '#fff' : '#1b2a41' };
   }
   function kapittel(id) { for (var i = 0; i < KAPITLER.length; i++) if (KAPITLER[i].id === id) return i; return -1; }
   function iDag() {
@@ -135,12 +142,18 @@
     var li = Array.prototype.map.call(hs, function (h) {
       return '<li class="' + (h.tagName === 'H3' ? 'niva3' : 'niva2') + '"><a href="' + prefiks + '/' + h.id + '">' + esc(h.textContent) + '</a></li>';
     }).join('');
-    return '<details class="toc" open><summary>Innhold</summary><ul>' + li + '</ul></details>';
+    return '<details class="toc"><summary>På denne siden</summary><ul>' + li + '</ul></details>';
   }
   function rullTil(anker) {
     if (anker) {
       var el = document.getElementById(anker);
-      if (el) { el.scrollIntoView(); return; }
+      if (el) {
+        el.scrollIntoView();
+        // Nettskriftene kan endre høyden på teksten over; bla på nytt når de er lastet
+        var nr = ruteNr;
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (nr === ruteNr && document.contains(el)) el.scrollIntoView(); });
+        return;
+      }
     }
     window.scrollTo(0, 0);
   }
@@ -160,6 +173,7 @@
       m.textContent = r ? r.r + '/' + r.n : '';
       m.title = r ? 'Siste test: ' + r.r + ' av ' + r.n + ' riktige (' + r.dato + ')' : '';
       m.classList.toggle('alt-riktig', !!r && r.r === r.n);
+      if (r) m.style.setProperty('--mf', mestringFarge(r.r / r.n).bg); else m.style.removeProperty('--mf');
     });
   }
   function markerAktiv(rute, id) {
@@ -182,9 +196,15 @@
     ]).then(function (r) {
       var md = r[0], sp = r[1][id] || [];
       var forrige = KAPITLER[i - 1], neste = KAPITLER[i + 1];
-      vis('<article class="artikkel"><div class="kapittel-topp"><span>Kapittel ' + id.slice(0, 2) + ' av ' + String(KAPITLER.length - 1).padStart(2, '0') + '</span>' +
-        (sp.length ? '<a class="til-quiz ikke-utskrift" href="#/kapittel/' + id + '/quiz">Test deg selv (' + sp.length + ' spørsmål) ↓</a>' : '') +
-        '</div><div id="kropp">' + rendreMarkdown(md) + '</div>' +
+      lager.sett(N_SIST, id);
+      var tidl = lager.hent(N_QUIZ, {})[id];
+      var handling = '<div class="handlinger ikke-utskrift">' +
+        (sp.length ? '<a class="knapp knapp-primar til-quiz" href="#/kapittel/' + id + '/quiz">Test deg selv (' + sp.length + ' spørsmål) ↓</a>' : '') +
+        (tidl ? '<span class="hand-status"><span class="ministolpe"><span style="width:' + Math.round(100 * tidl.r / tidl.n) + '%;background:' + mestringFarge(tidl.r / tidl.n).bg + '"></span></span>' +
+          'Siste test: ' + tidl.r + ' av ' + tidl.n + ' riktige</span>' : (sp.length ? '<span class="hand-status">Testen er ikke tatt ennå</span>' : '')) +
+        '</div>';
+      vis('<article class="artikkel"><nav class="kapittel-topp smuler" aria-label="Brødsmuler"><a href="#/kapittel/00-oversikt">Kompendium</a><span aria-hidden="true">/</span><span>Kapittel ' + id.slice(0, 2) + ' av ' + String(KAPITLER.length - 1).padStart(2, '0') + '</span></nav>' +
+        '<div id="kropp">' + rendreMarkdown(md) + '</div>' +
         (sp.length ? '<section class="quiz ikke-utskrift" id="quiz" aria-labelledby="quiz-tittel"></section>' : '') +
         '<nav class="blaing" aria-label="Forrige og neste kapittel">' +
         (forrige ? '<a class="forrige" href="#/kapittel/' + forrige.id + '"><small>← Forrige</small>' + esc(forrige.tittel) + '</a>' : '<span></span>') +
@@ -194,7 +214,13 @@
       etterbehandle(kropp);
       var h1 = kropp.querySelector('h1');
       var toc = innholdsliste(kropp, '#/kapittel/' + id);
-      if (toc) { if (h1) h1.insertAdjacentHTML('afterend', toc); else kropp.insertAdjacentHTML('afterbegin', toc); }
+      if (h1) {   // kapittelnummeret i egen farge, som «04 Avbrudd …»
+        var m = /^(\d\d)\s+([\s\S]*)$/.exec(h1.textContent);
+        if (m) h1.innerHTML = '<span class="h1-nr">' + m[1] + '</span> ' + esc(m[2]);
+      }
+      var forste = h1 ? h1.nextElementSibling : null, etter = h1;
+      if (forste && forste.tagName === 'P' && /^Kilder:/.test(forste.textContent.trim())) { forste.classList.add('kildelinje'); etter = forste; }
+      if (etter) etter.insertAdjacentHTML('afterend', handling + toc); else kropp.insertAdjacentHTML('afterbegin', handling + toc);
       if (sp.length) byggQuiz($('#quiz'), id, sp);
       rullTil(anker);
     });
@@ -350,8 +376,13 @@
 
   function visHjem() {
     document.title = 'TTK4155 Byggern – eksamensøving';
-    return Promise.all([hent('content/ovingsplan.json', true), hent('content/oppgaver.json', true)]).then(function (r) {
-      var plan = r[0], oppg = r[1], ferdig = lager.hent(N_PLAN, {});
+    return Promise.all([
+      hent('content/ovingsplan.json', true), hent('content/oppgaver.json', true),
+      hent('content/quiz.json', true).catch(function () { return {}; })
+    ]).then(function (r) {
+      var plan = r[0], oppg = r[1], quiz = r[2], ferdig = lager.hent(N_PLAN, {});
+      var antSp = 0;
+      Object.keys(quiz).forEach(function (k) { antSp += quiz[k].length; });
       var dato = iDag(), dag = null;
       plan.dager.forEach(function (d) { if (d.dato === dato) dag = d; });
       var forst = plan.dager[0], sist = plan.dager[plan.dager.length - 1];
@@ -363,26 +394,52 @@
       } else {
         dagHtml = '<h2>Planperioden er over</h2><p>Siste dag var ' + esc(sist.navn) + '. <a href="#/plan">Se hele planen</a>.</p>';
       }
-      vis('<h1 class="side-tittel">TTK4155 Byggern – eksamensøving</h1>' +
-        '<p class="ingress">Egne oppsummeringer, øvingsplan, oppgavebank og kapitteltester.</p>' +
-        '<div class="rutenett">' +
-        '<div class="kort"><div class="etikett">Øvingsplan</div><div class="stolpe"><div id="plan-stolpe"></div></div><div id="plan-tekst"></div></div>' +
-        '<div class="kort"><div class="etikett">Oppgavebank</div><div class="stolpe"><div id="oppg-stolpe"></div></div><div id="oppg-tekst"></div></div>' +
-        '<div class="kort"><div class="etikett">Kapitteltester</div><div class="stolpe"><div id="quiz-stolpe"></div></div><div id="quiz-tekst"></div></div>' +
+      var qr = lager.hent(N_QUIZ, {});
+
+      // Mestringskart: én rute per kapittel, farget etter siste kapitteltest
+      var ruter = KAPITLER.map(function (k) {
+        var x = qr[k.id], navn = '<span class="mk-nr">' + k.id.slice(0, 2) + '</span><span class="mk-navn">' + esc(k.tittel) + '</span>';
+        if (!x) return '<a class="mk-rute mk-tom" href="#/kapittel/' + k.id + '" title="' + esc(k.tittel) + ': testen er ikke tatt">' + navn + '<span class="mk-pst">Ikke tatt</span></a>';
+        var a = x.r / x.n, f = mestringFarge(a);
+        return '<a class="mk-rute" href="#/kapittel/' + k.id + '" style="background:' + f.bg + ';color:' + f.fg + '" title="' + esc(k.tittel) + ': ' + x.r + ' av ' + x.n + ' riktige (' + esc(x.dato) + ')">' +
+          navn + '<span class="mk-pst">' + Math.round(100 * a) + ' %</span></a>';
+      }).join('');
+
+      // Fortsett å lese
+      var sistId = lager.hent(N_SIST, null), si = sistId ? kapittel(sistId) : -1;
+      var fortsett = si >= 0
+        ? '<p>Du var sist på <strong>' + esc(KAPITLER[si].id.slice(0, 2) + ' ' + KAPITLER[si].tittel) + '</strong>.</p><p><a class="knapp knapp-primar" href="#/kapittel/' + KAPITLER[si].id + '">Fortsett på ' + KAPITLER[si].id.slice(0, 2) + '</a></p>'
+        : '<p>Du har ikke åpnet et kapittel ennå. Planen starter med kapittel 04.</p><p><a class="knapp knapp-primar" href="#/kapittel/00-oversikt">Start kompendiet</a></p>';
+
+      // Øv der du er svakest
+      var tatt = KAPITLER.filter(function (k) { return qr[k.id] && qr[k.id].r < qr[k.id].n; })
+        .sort(function (a, b) { return qr[a.id].r / qr[a.id].n - qr[b.id].r / qr[b.id].n; }).slice(0, 3);
+      var svakest = tatt.length
+        ? '<ul class="svak-liste">' + tatt.map(function (k) {
+            return '<li><a href="#/kapittel/' + k.id + '/quiz">' + k.id.slice(0, 2) + ' ' + esc(k.tittel) + '</a> <span class="dempet">' + Math.round(100 * qr[k.id].r / qr[k.id].n) + ' %</span></li>';
+          }).join('') + '</ul>'
+        : '<p class="dempet">Ta testen nederst i et kapittel, så dukker kapitlene du er svakest på opp her.</p>';
+
+      vis('<section class="hero"><div class="hero-tekst"><h1 class="side-tittel hero-tittel">TTK4155 Byggern – eksamensøving</h1>' +
+        '<p class="ingress">Egne oppsummeringer, øvingsplan, oppgavebank og kapitteltester. Hele pensum i ' + KAPITLER.length + ' kapitler, ' + oppg.length +
+        ' eksamensoppgaver fra 2021–2025 og ' + antSp + ' spørsmål i kapitteltestene.</p></div>' +
+        '<ul class="hero-tall"><li id="plan-tekst"></li><li id="oppg-tekst"></li><li id="quiz-tekst"></li></ul></section>' +
+        '<section class="kort mestring"><div class="mestring-topp"><h2>Mestringskart</h2><p>Hver rute er et kapittel. Fargen viser resultatet på kapitteltesten. Trykk på en rute for å lese.</p></div>' +
+        '<div class="mk-rutenett">' + ruter + '</div>' +
+        '<div class="mk-skala" aria-hidden="true"><span>0 %</span><span class="mk-gradient"></span><span>100 %</span><span class="mk-tom-prove"></span><span>ikke tatt</span></div></section>' +
+        '<div class="tre-kol">' +
+        '<section><h2>Fortsett å lese</h2>' + fortsett + '</section>' +
+        '<section><h2>Øv der du er svakest</h2>' + svakest + '<p><a class="knapp" href="#/oppgaver">Oppgavebank</a></p></section>' +
+        '<section><h2>Snarveier</h2><p class="knapperad"><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/kapittel/00-oversikt">Start kompendiet</a> <a class="knapp" href="#/oppgaver">Oppgavebank</a> <a class="knapp" href="#/formelark">Formelark</a></p></section>' +
         '</div>' +
-        '<section class="kort dag' + (dag ? ' idag' : '') + '" id="dagens">' + dagHtml + '</section>' +
-        '<p><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/kapittel/00-oversikt">Start kompendiet</a> <a class="knapp" href="#/oppgaver">Oppgavebank</a> <a class="knapp" href="#/formelark">Formelark</a></p>');
+        '<section class="kort dag' + (dag ? ' idag' : '') + '" id="dagens">' + dagHtml + '<p class="dag-bunn"><a href="#/plan">Se hele planen →</a></p></section>');
       function oppdater() {
         var p = planFremdrift(plan), o = oppgFremdrift(oppg);
-        $('#plan-stolpe').style.width = p.pst + '%';
-        $('#plan-tekst').textContent = p.pst + ' % fullført (' + p.ok + ' av ' + p.tot + ' blokker)';
-        var op = o.tot ? Math.round(100 * o.lost / o.tot) : 0;
-        $('#oppg-stolpe').style.width = op + '%';
-        $('#oppg-tekst').textContent = o.lost + ' av ' + o.tot + ' løst, ' + o.usikker + ' usikre';
-        var qr = lager.hent(N_QUIZ, {}), tatt = 0, rr = 0, nn = 0;
-        KAPITLER.forEach(function (k) { var x = qr[k.id]; if (x) { tatt++; rr += x.r; nn += x.n; } });
-        $('#quiz-stolpe').style.width = Math.round(100 * tatt / KAPITLER.length) + '%';
-        $('#quiz-tekst').textContent = tatt + ' av ' + KAPITLER.length + ' tatt' + (nn ? ', snitt ' + Math.round(100 * rr / nn) + ' % riktige' : '');
+        $('#plan-tekst').innerHTML = '<strong>' + p.pst + ' %</strong> av planen fullført (' + p.ok + ' av ' + p.tot + ' blokker)';
+        $('#oppg-tekst').innerHTML = '<strong>' + o.lost + '</strong> av ' + o.tot + ' oppgaver løst, ' + o.usikker + ' usikre';
+        var q = lager.hent(N_QUIZ, {}), t = 0, rr = 0, nn = 0;
+        KAPITLER.forEach(function (k) { var x = q[k.id]; if (x) { t++; rr += x.r; nn += x.n; } });
+        $('#quiz-tekst').innerHTML = '<strong>' + t + '</strong> av ' + KAPITLER.length + ' kapitteltester tatt' + (nn ? ', snitt ' + Math.round(100 * rr / nn) + ' % riktige' : '');
       }
       oppdater();
       koblePlanBokser($('#dagens'), oppdater);
