@@ -1,6 +1,6 @@
 # 07 CAN-bus (Controller Area Network)
 
-**Kilder:** `CAN_20B.pdf` (Bosch 1991, del B s. 40–68), `Lecture_7_Sep25.pdf` (lysbilde 20–33), `Lecture_8_Oct9.pdf` (lysbilde 1–24), `Lecture_9_Oct16.pdf` (lysbilde 2–17), `TTK4155 Lab Lecture 3.pdf` (CAN-seksjonen), labmanual 3.5–3.6 (s. 39–44), eksamen 2021–2025 med LF, Catsoulis kap. 12 (via leselista).
+**Kilder:** `CAN_20B.pdf` (Bosch 1991, del B s. 40–68), `Lecture_7_Sep25.pdf` (lysbilde 20–33), `Lecture_8_Oct9.pdf` (lysbilde 1–24), `Lecture_9_Oct16.pdf` (lysbilde 2–17), `TTK4155 Lab Lecture 3.pdf` (CAN-seksjonen), labmanual 3.5–3.6 (s. 39–44), eksamen 2021–2025 med LF, Catsoulis kap. 12 (via leselista), `CAN controller MCP2515.pdf`, `CAN transceiver MCP2551.pdf`, `AN228 A CAN physical layer discussion.pdf`, `AN713CAN_Basics.pdf`, ATSAM3X8E-databladet (kap. 40), `mcp2515.h` og dokumentasjonen for motorskjoldet (itk.ntnu.no, v26).
 
 ## Egenskaper
 
@@ -34,12 +34,26 @@ Når én node sender dominant og en annen recessiv samtidig, blir bussen **domin
 - **CAN-kontrolleren** (MCP2515 på node 1, integrert i ATSAM3X8E) håndterer rammer, CRC, stuffing og feil.
 - **Transceiveren** (MCP2551/MCP2562) står for det fysiske laget: den driver linjen, oppdager linjefeil og beskytter mot transienter.
 
+**MCP2551 i tall** (databladet s. 1, 3 og 9):
+
+- 1 Mbit/s, ISO-11898, opptil **112 noder**. Driveren tåler en last ned til 45 Ω.
+- Rs-pinnen velger modus: **high-speed**, **slope control** (motstand til jord begrenser flankene og gir mindre stråling) eller **standby**.
+- Dominant: CANH 2,75–4,5 V og CANL 0,5–2,25 V, differensielt 1,5–3,0 V. Recessiv: differensielt −0,5 til +0,05 V, rundt 2–3 V på begge linjene.
+- Beskyttelse: detektering av permanent dominant TXD, termisk utkobling og kortslutningsvern. En node uten strøm forstyrrer ikke bussen.
+
+**Fysisk lag fra AN228** (s. 3–9):
+
+- ISO 11898 krever at en transceiver kan drive **40 m ved 1 Mbit/s**. Lengre buss krever lavere bitrate, og den største begrensningen er forplantningsforsinkelsen.
+- Alle noder må kunne sample samme bit i samme bit-tid for at arbitreringen skal virke. Forsinkelsen er t_prop = 2·(t_bus + t_drv + t_cmp), altså rundturen på bussen pluss driver og komparator. PROP_SEG må dekke dette.
+- Nodene trenger ikke felles jord. Bussen tåler fellesspenning (common mode) fra −2 til +7 V etter ISO 11898, og MCP2551 tåler ±12 V.
+- Bussen har karakteristisk impedans 120 Ω og termineres med 120 Ω i hver ende. For mindre stråling kan man bruke split-terminering (2 × 60 Ω med kondensator til jord) eller biased split.
+
 ## Rammer
 
 CAN_20B s. 42–43, L8 lysbilde 6–11:
 
 - **Formater**: **Standard** med 11-bit ID (CAN 2.0A) og **utvidet** med 29-bit ID (2.0B).
-- **Rammetyper**:
+- **Rammetyper** (også AN713):
   - **Data frame** sender data.
   - **Remote frame** ber om data med samme ID.
   - **Error frame** sendes av den som oppdager en feil.
@@ -172,7 +186,22 @@ $$
 - **Hard synk** skjer på recessiv→dominant-flanken når bussen er ledig (SOF). **Resynk** forlenger PS1 eller forkorter PS2 med høyst **SJW** = 1..min(4, PS1). Det er bare én synk per bit, og maks 29 bit-tider mellom flanker som brukes til resynk.
 - Keramisk resonator er greit opptil ca. 125 kbit/s (maks oscillatortoleranse 1,58 %). Ved høyere rate trengs kvarts (s. 41 og 64).
 - **Alle noder må ha samme bit-tid og samme antall TQ per segment** (labmanual s. 42, LL3: «mange får dette feil»). I labben skal CNF1–3 på MCP2515 (16 MHz krystall) stemme med `CAN_BR` på ATSAM3X8E. Rekkefølgen du skriver CNF-registrene i, betyr noe (labmanual s. 44).
-- ⚠️ Usikker: Formelen for TQ i MCP2515 (TQ = 2·(BRP+1)/F_OSC) står i MCP2515-databladet, som jeg ikke har lest. LL3 sier bare at «kvantumlengden bestemmes av t_OSC og BRP».
+- **MCP2515**: TQ = 2·(BRP+1)/F_OSC (databladet register 5-1). Segmentene er programmert som «verdi + 1»:
+
+| Register (adresse) | Felt | Betyr |
+| --- | --- | --- |
+| CNF1 (0x2A) | SJW1:0, BRP5:0 | SJW = (SJW+1)·TQ, TQ = 2(BRP+1)/F_OSC |
+| CNF2 (0x29) | BTLMODE, SAM, PHSEG1 2:0, PRSEG 2:0 | PS1 = (PHSEG1+1)·TQ, PROP = (PRSEG+1)·TQ. BTLMODE = 1: PS2 tas fra CNF3. SAM = 1: tre sampler |
+| CNF3 (0x28) | SOF, WAKFIL, PHSEG2 2:0 | PS2 = (PHSEG2+1)·TQ, minst 2 TQ |
+
+CNF1–3 kan bare skrives i configuration mode.
+
+- **ATSAM3X8E** (CAN_BR, databladet fig. 40-5): t_CSC = (BRP+1)/MCK, t_PRS = t_CSC·(PROPAG+1), t_PHS1 = t_CSC·(PHASE1+1), t_PHS2 = t_CSC·(PHASE2+1) og t_BIT = t_CSC + t_PRS + t_PHS1 + t_PHS2. BRP = 0 er ikke lov. SMP = 1 gir tre sampler.
+
+**Eget regneeksempel** (ikke fra labkoden, sjekk mot handout før bruk). Med 125 kbit/s og 16 TQ per bit blir TQ = 0,5 µs. Delingen SYNC 1 + PROP 2 + PS1 7 + PS2 6 gir 16 TQ med samplepunktet etter 10/16 = 62,5 %.
+- MCP2515 med 16 MHz krystall: 2(BRP+1)/16 MHz = 0,5 µs gir BRP = 3. Da blir CNF1 = 0x03 (SJW = 1 TQ), CNF2 = 0x80 | (6<<3) | 1 = **0xB1** og CNF3 = **0x05**.
+- ATSAM med MCK = 84 MHz: (BRP+1)/84 MHz = 0,5 µs gir BRP = 41, PROPAG = 1, PHASE1 = 6 og PHASE2 = 5.
+- ⚠️ Usikker: Databladet nevner at CAN-kontrollerne på lavhastighetsbroen kan klokkes med MCK/2 eller MCK/4 (s. 39). Sjekk hvilken klokke labkoden bruker før du regner.
 
 ## MCP2515 i labben
 
@@ -183,6 +212,27 @@ LL3, labmanual 3.5 (s. 39–41):
 - **Moduser**: configuration (oppsett av bit timing, masker og filtre), normal, sleep, listen-only og loopback. Test først i loopback.
 - **Mask og filter**: Masken sier hvilke ID-bit som skal sjekkes, og filteret hvilken verdi de må ha. Bare godkjente meldinger tas inn.
 - **Viktige registre**: CANCTRL, CANSTAT, CNF1–3, TXBnSIDH/L, TXBnDLC, TXBnDm, RXBnSIDH/L, RXBnDLC, RXBnDm, CANINTE og CANINTF.
+- **Ressurser** (databladet s. 1): 3 sendebuffere med prioritet og avbryting, 2 mottaksbuffere, **2 masker og 6 filtre** (29 bit), filtrering på de to første databytene, one-shot mode og CLKOUT med prescaler. SPI opptil **10 MHz** i modus 0,0 og 1,1, altså SPI-modus 0 eller 3.
+
+**SPI-instruksjoner** (databladet tabell 12-1, verdiene finnes også i `mcp2515.h`):
+
+| Instruksjon | Kode | Bruk |
+| --- | --- | --- |
+| RESET | 0xC0 | nullstill registre, gå til configuration mode |
+| READ | 0x03 | adresse, så les data fra og med adressen |
+| READ RX BUFFER | 0x90 / 0x94 (1001 0nm0) | les mottaksbuffer direkte. RXnIF nullstilles når CS går høy |
+| WRITE | 0x02 | adresse, så data |
+| LOAD TX BUFFER | 0x40–0x45 (0100 0abc) | skriv rett i et sendebuffer |
+| RTS | 0x81 / 0x82 / 0x84 (1000 0nnn) | be om sending fra TXB0/1/2 (0x87 = alle) |
+| READ STATUS | 0xA0 | rask status for sende- og mottaksflagg |
+| RX STATUS | 0xB0 | hvilket filter traff, og hvilken rammetype |
+| BIT MODIFY | 0x05 | adresse, maske, data. Bare bitene der masken er 1, endres. Fungerer bare på noen registre |
+
+**Moduser** (REQOP2:0 i CANCTRL, adresse 0x0F, s. 60): 000 normal, 001 sleep, 010 loopback, 011 listen-only og 100 configuration. Etter oppstart står kretsen i configuration mode. CANSTAT (0x0E) viser hvilken modus som faktisk er aktiv, så les den etter at du har bedt om bytte.
+
+**Maske og filter** (tabell 4-2, s. 32): Er maskebit n lik 0, godtas biten uansett. Er maskebit n lik 1, må ID-bit n være lik filterbit n. RXM0 med RXF0–RXF1 hører til RXB0, og RXM1 med RXF2–RXF5 hører til RXB1.
+
+**Avbruddsflagg** (CANINTF, 0x2C): MERRF, WAKIF, ERRIF, TX2IF, TX1IF, TX0IF, RX1IF og RX0IF (bit 7–0). Flaggene må nullstilles av MCU-en, f.eks. med BIT MODIFY. TEC og REC kan leses i 0x1C og 0x1D.
 
 ```c
 /* Egen skisse av lavnivålesing (jf. LL3): én registerlesing over SPI */
@@ -201,9 +251,11 @@ uint8_t mcp2515_les(uint8_t adr)
 }
 ```
 
-⚠️ Usikker: Instruksjonskoden 0x03 for READ er tolket fra bitmønsteret i LL3-figuren (0000 0011). Sjekk databladet.
+READ = 0000 0011 = 0x03 står i tabell 12-1 i MCP2515-databladet.
 
 Begrens hvor ofte det sendes CAN-meldinger med en timer (LL3, labmanual s. 41).
+
+**CAN på node 2** (ATSAM3X8E-databladet s. 2 og 38, motorskjoldet v26): Kontrolleren har 2 CAN-kontrollere med **8 mailbokser** hver, som kan settes opp som sendere eller mottakere. Peripheral-ID er 43 (CAN0) og 44 (CAN1), og klokken slås på i PMC. På skjoldet går CANRX0 og CANTX0 (Arduino D68/D69) til en MCP2562-transceiver. Jumperen CAN_TERM kobler inn 120 Ω, og den skal bare stå på når skjoldet er i enden av bussen.
 
 ## Videre utvikling og høyere protokoller
 
