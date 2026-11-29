@@ -1,6 +1,6 @@
 # 01 Elektronikk og strømforsyning
 
-**Kilder:** `Lecture_2_Aug21.pdf` (lysbilde 1–7), `Lecture_3_Aug26.pdf` (lysbilde 1–8), `Lecture_4_Sep02.pdf` (lysbilde 1–23), `Lecture_5_Sep11.pdf` (lysbilde 1), `Linear_Reg.pdf` (s. 1–10), `Switching_Reg.pdf` (s. 30–40), Catsoulis kap. 4–5 (via leselista, boka ligger ikke i Canvas).
+**Kilder:** `Lecture_2_Aug21.pdf` (lysbilde 1–7), `Lecture_3_Aug26.pdf` (lysbilde 1–8), `Lecture_4_Sep02.pdf` (lysbilde 1–23), `Lecture_5_Sep11.pdf` (lysbilde 1), `Linear_Reg.pdf` (s. 1–10), `Switching_Reg.pdf` (s. 30–40), Catsoulis kap. 4–5 (via leselista, boka ligger ikke i Canvas), `atmel-2521-avr-hardware-design-considerations_applicationnote_avr042.pdf` (AVR042, også i eldre versjon), `Voltage Regulator MC7805.pdf`, `RS232 Tranceiver MAX233(1).pdf`.
 
 ## Kretsgrunnlag
 
@@ -15,6 +15,10 @@ Lysbildene i L2 og L3 er for det meste figurer. Her står temaene de lister opp,
 - **Open collector/drain**: Utgangen kan bare trekke linjen lavt, og en ekstern pull-up gir høyt nivå. Flere slike utganger på én linje gir **wired-AND** (linjen er lav hvis én trekker). Det er grunnlaget for I2C og en god modell for CANs dominante og recessive nivå. Eksempel: induktiv nærhetssensor med open collector-utgang for turtallsmåling (L3 lysbilde 7).
 - **Source/sink**: Om en pinne leverer strøm ut (source) eller tar strøm inn (sink). Det har betydning når en LED drives fra en MCU (L3 lysbilde 8, «eksempel fra en eksamen», detaljene står i en figur).
 - **Tri-state** (tre-tilstandslogikk): høy, lav eller høyimpedans. Det lar flere enheter dele en buss.
+- **Maskinvaredesign for AVR** (appnotat AVR042, s. 4–6):
+  - Hver VCC/GND-pinnepar får sin egen avkobling. Den analoge forsyningen (AVCC) og AREF avkobles separat, typisk med 100 nF.
+  - Har kretsen egen analog jord, kobles analog og digital jord sammen i ett punkt ved forsyningen.
+  - **Reset**: RESET-pinnen har en intern pull-up, men den kan være for svak i støyfulle omgivelser, slik at kretsen resetter av seg selv. Anbefalt krets er en ekstern pull-up på ca. 4,7 kΩ til VCC og ca. 100 nF til jord, eventuelt med en diode, plassert nær pinnen.
 - **Galvanisk isolasjon**: Bryter den elektriske forbindelsen, f.eks. med optokobler, for å unngå jordsløyfer og ulike jordpotensialer.
 
 ## Strømforsyning
@@ -43,7 +47,7 @@ En zenerdiode parallelt med lasten og en seriemotstand foran. Den er enkel, men 
 
 | Type | Passelement | V_D(min) | Typisk dropout | Jordpinnestrøm | Best til |
 | --- | --- | --- | --- | --- | --- |
-| Standard (NPN, f.eks. 7805) | NPN Darlington + PNP | 2·V_BE + V_CE | 1,5–2,2 V (spesifisert 2,5–3 V) | lav (< 10 mA ved 1 A) | AC-drevet, V_in − V_out > 3 V |
+| Standard (NPN, f.eks. 7805) | NPN Darlington + PNP | 2·V_BE + V_CE | 1,5–2,2 V (spesifisert 2,5–3 V). MC7805-databladet: typisk 2,0 V ved 1 A | lav (< 10 mA ved 1 A) | AC-drevet, V_in − V_out > 3 V |
 | Quasi-LDO | NPN + PNP | V_BE + V_CE | ca. 0,9–1,5 V | lav (< 10 mA) | mellomting |
 | LDO | én PNP | V_CE(sat) | 0,7–0,8 V maks (typ. 0,6 V, ned til ca. 50 mV ved lav last) | høyest (f.eks. 28 mA ved 250 mA) | batteri |
 
@@ -77,7 +81,7 @@ GND ----------+-------+---           GND ----------+---------+---
 (D: katode opp mot S/L-noden)
 ```
 
-**Charge pump** (L4 lysbilde 21): Bruker kondensatorer i stedet for spole og kan gjøre buck, boost og invertering. Den gir lav strøm (< 45 mA i eksempelet) og høy virkningsgrad (98 % i eksempelet).
+**Charge pump** (L4 lysbilde 21): Bruker kondensatorer i stedet for spole og kan gjøre buck, boost og invertering. Den gir lav strøm (< 45 mA i eksempelet) og høy virkningsgrad (98 % i eksempelet). Et eksempel fra labben er MAX233, som dobler 5 V til +10 V og inverterer til −10 V for RS-232 uten ytre kondensatorer (se [kapittel 06](#/kapittel/06-serielle-busser)).
 
 **Støy fra svitsjere** (L4 lysbilde 23): Utgangsrippel er typisk 10–100 mV ved f_PWM, og det kommer også rippel på forsyningen. Strømmen i spolene stråler støy. Kretser med svake signaler (< 100 µV) eller høy forsterkning må være ekstra forsiktige. Lineære regulatorer er enklere, billigere og mindre støyende, men mindre effektive.
 
