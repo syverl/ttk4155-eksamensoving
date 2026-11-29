@@ -1,0 +1,221 @@
+/* TTK4155 eksamensøving – stil */
+:root {
+  --bg: #fbfaf7;
+  --flate: #ffffff;
+  --flate-2: #f2f0ea;
+  --tekst: #1d1f23;
+  --dempet: #5c6068;
+  --linje: #e1ddd3;
+  --aksent: #1f5fa8;
+  --aksent-myk: #e6eef8;
+  --ok: #2e7d4f;
+  --ok-myk: #e3f2e8;
+  --adv: #a15c00;
+  --adv-myk: #fbefdc;
+  --kode-bg: #f4f2ec;
+  --skygge: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  --brodtekst: "Charter", "Iowan Old Style", "Source Serif Pro", Georgia, serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --toppbredde: 3.5rem;
+}
+[data-tema="mork"] {
+  --bg: #15171b;
+  --flate: #1c1f24;
+  --flate-2: #23272e;
+  --tekst: #e6e6e3;
+  --dempet: #a2a7b0;
+  --linje: #30353d;
+  --aksent: #7fb2ee;
+  --aksent-myk: #1e2c3d;
+  --ok: #6fcf97;
+  --ok-myk: #1b3326;
+  --adv: #f0b35a;
+  --adv-myk: #3a2c16;
+  --kode-bg: #20242a;
+  --skygge: 0 1px 2px rgba(0,0,0,.4);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tekst);
+  font-family: var(--ui);
+  line-height: 1.55;
+}
+a { color: var(--aksent); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--aksent); outline-offset: 2px; }
+.hopp { position: absolute; left: -999px; }
+.hopp:focus { left: .5rem; top: .5rem; z-index: 100; background: var(--flate); padding: .4rem .7rem; }
+
+/* Topplinje */
+.topp {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: .75rem;
+  height: var(--toppbredde); padding: 0 1rem;
+  background: var(--flate); border-bottom: 1px solid var(--linje);
+}
+.logo { font-weight: 700; text-decoration: none; color: var(--tekst); white-space: nowrap; }
+.logo span { color: var(--aksent); font-weight: 600; }
+.hovedmeny { display: flex; gap: .2rem; }
+.hovedmeny a {
+  text-decoration: none; color: var(--dempet); padding: .35rem .6rem; border-radius: .4rem; font-size: .95rem;
+}
+.hovedmeny a:hover { background: var(--flate-2); color: var(--tekst); }
+.hovedmeny a.aktiv { color: var(--aksent); background: var(--aksent-myk); }
+.sok { margin-left: auto; }
+.sok input {
+  width: 14rem; max-width: 40vw; font: inherit; font-size: .9rem;
+  padding: .35rem .6rem; border: 1px solid var(--linje); border-radius: .4rem;
+  background: var(--bg); color: var(--tekst);
+}
+.tema-knapp, .meny-knapp {
+  display: inline-flex; align-items: center; justify-content: center; line-height: 0;
+  border: 1px solid var(--linje); background: var(--flate); color: var(--tekst);
+  border-radius: .4rem; padding: .25rem .55rem; font-size: 1rem; cursor: pointer;
+}
+.meny-knapp { display: none !important; }
+
+/* Oppsett */
+.ramme { display: grid; grid-template-columns: 16rem minmax(0, 1fr); max-width: 78rem; margin: 0 auto; }
+.sidemeny {
+  position: sticky; top: var(--toppbredde); align-self: start;
+  height: calc(100vh - var(--toppbredde)); overflow-y: auto;
+  padding: 1.25rem 1rem 2rem; border-right: 1px solid var(--linje); font-size: .92rem;
+}
+.sidemeny h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dempet); margin: 1rem 0 .4rem; }
+.sidemeny ol, .sidemeny ul { list-style: none; margin: 0; padding: 0; }
+.sidemeny li a { display: block; padding: .3rem .5rem; border-radius: .35rem; text-decoration: none; color: var(--tekst); }
+.sidemeny li a:hover { background: var(--flate-2); }
+.sidemeny li a.aktiv { background: var(--aksent-myk); color: var(--aksent); font-weight: 600; }
+.sidemeny .nr { display: inline-block; width: 1.8rem; color: var(--dempet); font-variant-numeric: tabular-nums; }
+
+main { padding: 1.5rem 2rem 4rem; min-width: 0; }
+main:focus { outline: none; }
+.laster { color: var(--dempet); }
+.bunn { text-align: center; color: var(--dempet); font-size: .82rem; padding: 2rem 1rem; border-top: 1px solid var(--linje); }
+
+/* Artikkel (kapittel) */
+.artikkel { max-width: 46rem; font-family: var(--brodtekst); font-size: 1.06rem; }
+.artikkel h1, .artikkel h2, .artikkel h3, .artikkel h4 { font-family: var(--ui); line-height: 1.25; scroll-margin-top: calc(var(--toppbredde) + .75rem); }
+.artikkel h1 { font-size: 1.85rem; margin: .2rem 0 1rem; }
+.artikkel h2 { font-size: 1.35rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--linje); }
+.artikkel h3 { font-size: 1.1rem; margin: 1.6rem 0 .5rem; }
+.artikkel p, .artikkel li { max-width: 70ch; }
+.artikkel table { border-collapse: collapse; width: 100%; font-family: var(--ui); font-size: .9rem; margin: 1rem 0; display: block; overflow-x: auto; }
+.artikkel th, .artikkel td { border: 1px solid var(--linje); padding: .4rem .55rem; text-align: left; vertical-align: top; }
+.artikkel th { background: var(--flate-2); }
+.artikkel code { font-family: var(--mono); font-size: .86em; background: var(--kode-bg); padding: .08em .3em; border-radius: .25em; }
+.artikkel pre { background: var(--kode-bg); border: 1px solid var(--linje); border-radius: .5rem; padding: .85rem 1rem; overflow-x: auto; line-height: 1.45; }
+.artikkel pre code { background: none; padding: 0; font-size: .84rem; }
+.artikkel pre code.hljs { background: transparent; padding: 0; }
+.artikkel blockquote { margin: 1rem 0; padding: .6rem 1rem; border-left: 4px solid var(--aksent); background: var(--aksent-myk); border-radius: 0 .4rem .4rem 0; }
+.artikkel .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
+.usikker { background: var(--adv-myk); color: var(--tekst); border-radius: .25rem; padding: 0 .2rem; }
+
+.kapittel-topp { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; color: var(--dempet); font-size: .85rem; font-family: var(--ui); }
+.toc { font-family: var(--ui); font-size: .9rem; background: var(--flate); border: 1px solid var(--linje); border-radius: .5rem; padding: .7rem 1rem; margin: 1rem 0 1.5rem; }
+.toc summary { cursor: pointer; font-weight: 600; }
+.toc ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+.toc li.niva3 { margin-left: 1rem; list-style: circle; }
+.blaing { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; font-family: var(--ui); }
+.blaing a { flex: 1; text-decoration: none; border: 1px solid var(--linje); border-radius: .5rem; padding: .7rem .9rem; background: var(--flate); }
+.blaing a:hover { border-color: var(--aksent); }
+.blaing a small { display: block; color: var(--dempet); }
+.blaing .neste { text-align: right; }
+
+/* Kort og forside */
+.kort { background: var(--flate); border: 1px solid var(--linje); border-radius: .6rem; padding: 1rem 1.2rem; box-shadow: var(--skygge); }
+.rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.nedtelling { font-size: clamp(1.4rem, 2.4vw, 2rem); white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.etikett { color: var(--dempet); font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+.stolpe { height: .6rem; background: var(--flate-2); border-radius: 1rem; overflow: hidden; margin: .5rem 0 .3rem; }
+.stolpe > div { height: 100%; background: var(--aksent); border-radius: 1rem; transition: width .3s; }
+h1.side-tittel { font-size: 1.7rem; margin: .2rem 0 .6rem; }
+.ingress { color: var(--dempet); max-width: 60ch; }
+
+/* Plan */
+.dag { margin: 1.2rem 0; }
+.dag h2 { font-size: 1.1rem; margin: 0 0 .5rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.dag h2 .dato { color: var(--dempet); font-weight: 400; font-size: .9rem; }
+.dag.idag { border-color: var(--aksent); box-shadow: 0 0 0 2px var(--aksent-myk); }
+.merke { font-size: .72rem; background: var(--aksent); color: #fff; border-radius: 1rem; padding: .1rem .5rem; font-weight: 600; }
+[data-tema="mork"] .merke { color: #10141a; }
+.blokk { display: grid; grid-template-columns: auto 1fr; gap: .2rem .7rem; padding: .6rem 0; border-top: 1px solid var(--linje); }
+.blokk:first-of-type { border-top: 0; }
+.blokk input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin-top: .2rem; accent-color: var(--aksent); }
+.blokk .del { font-weight: 600; font-size: .9rem; }
+.blokk .tid { color: var(--dempet); font-weight: 400; }
+.blokk.ferdig .tekst { text-decoration: line-through; color: var(--dempet); }
+.blokk .lenker { grid-column: 2; font-size: .85rem; display: flex; flex-wrap: wrap; gap: .3rem; }
+.chip { display: inline-block; border: 1px solid var(--linje); border-radius: 1rem; padding: .05rem .55rem; font-size: .8rem; text-decoration: none; color: var(--tekst); background: var(--flate-2); }
+a.chip:hover { border-color: var(--aksent); }
+
+/* Oppgavebank */
+.filtre { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin: 1rem 0; }
+.filtre label { display: flex; flex-direction: column; font-size: .8rem; color: var(--dempet); gap: .2rem; }
+.filtre select { font: inherit; font-size: .92rem; padding: .35rem .5rem; border: 1px solid var(--linje); border-radius: .4rem; background: var(--flate); color: var(--tekst); }
+.teller { color: var(--dempet); font-size: .88rem; }
+.oppgave { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--linje); }
+.oppgave h3 { margin: 0; font-size: 1rem; }
+.oppgave .meta { color: var(--dempet); font-size: .84rem; }
+.oppgave .notat { grid-column: 1 / -1; font-size: .9rem; margin: 0; }
+.status { display: inline-flex; border: 1px solid var(--linje); border-radius: .45rem; overflow: hidden; }
+.status button { border: 0; background: var(--flate); color: var(--dempet); padding: .3rem .55rem; font: inherit; font-size: .8rem; cursor: pointer; }
+.status button + button { border-left: 1px solid var(--linje); }
+.status button[aria-pressed="true"].s-lost { background: var(--ok-myk); color: var(--ok); font-weight: 600; }
+.status button[aria-pressed="true"].s-usikker { background: var(--adv-myk); color: var(--adv); font-weight: 600; }
+.status button[aria-pressed="true"].s-ikke { background: var(--flate-2); color: var(--tekst); font-weight: 600; }
+
+/* Søk */
+.treff { padding: .8rem 0; border-top: 1px solid var(--linje); }
+.treff a { font-weight: 600; }
+.treff p { margin: .25rem 0 0; color: var(--dempet); font-size: .92rem; }
+mark { background: var(--adv-myk); color: inherit; padding: 0 .1em; border-radius: .15em; }
+
+.knapp { display: inline-block; font: inherit; font-size: .9rem; border: 1px solid var(--linje); background: var(--flate); color: var(--tekst); border-radius: .4rem; padding: .35rem .7rem; cursor: pointer; text-decoration: none; }
+.knapp:hover { border-color: var(--aksent); }
+.feil { background: var(--adv-myk); border: 1px solid var(--adv); border-radius: .5rem; padding: .8rem 1rem; }
+
+/* Mobil */
+@media (max-width: 860px) {
+  .meny-knapp { display: inline-flex !important; }
+  .hovedmeny { display: none; }
+  .topp { gap: .45rem; padding: 0 .6rem; }
+  .sok { min-width: 0; flex: 1; display: flex; justify-content: flex-end; }
+  .sok input { width: 100%; max-width: 11rem; min-width: 0; }
+  .ramme { grid-template-columns: 1fr; }
+  .sidemeny {
+    position: fixed; left: 0; top: var(--toppbredde); bottom: 0; z-index: 15;
+    width: min(20rem, 85vw); height: auto; background: var(--flate);
+    transform: translateX(-105%); transition: transform .2s; box-shadow: var(--skygge);
+  }
+  body.meny-apen .sidemeny { transform: none; }
+  .sidemeny .mobilmeny { display: block !important; }
+  main { padding: 1.1rem 1rem 3rem; }
+  .artikkel { font-size: 1rem; }
+  .nedtelling { font-size: 1.35rem; }
+}
+.sidemeny .mobilmeny { display: none; }
+@media (max-width: 430px) {
+  .logo span { display: none; }
+}
+
+/* Utskrift (formelark spesielt) */
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; color: #000; font-size: 10pt; }
+  .topp, .sidemeny, .bunn, .blaing, .toc, .ikke-utskrift, .hopp { display: none !important; }
+  .ramme { display: block; }
+  main { padding: 0; }
+  .artikkel { max-width: none; font-family: var(--ui); font-size: 10pt; }
+  .artikkel h1 { font-size: 15pt; margin: 0 0 4mm; }
+  .artikkel h2 { font-size: 12pt; margin: 4mm 0 2mm; border-top: 0; padding-top: 0; page-break-after: avoid; }
+  .artikkel table { display: table; font-size: 8.5pt; page-break-inside: auto; }
+  .artikkel tr { page-break-inside: avoid; }
+  .artikkel th, .artikkel td { border-color: #999; padding: 1.2mm 1.8mm; }
+  .artikkel pre { white-space: pre-wrap; border-color: #999; font-size: 8pt; }
+  a { color: #000; text-decoration: none; }
+}
