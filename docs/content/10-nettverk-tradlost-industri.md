@@ -1,6 +1,6 @@
 # 10 Ethernet, trådløst, IoT og industrielle formater
 
-**Kilder:** `Lecture_6_Sep23.pdf` (lysbilde 31–38), `Lecture_12_Nov06.pdf` (lysbilde 19–38), `Lecture_13_Nov13.pdf` (lysbilde 1–45), `Lecture_14_Nov20.pdf` (lysbilde 1–15), Catsoulis kap. 10 (IrDA) og kap. 12 (via leselista).
+**Kilder:** `Lecture_6_Sep23.pdf` (lysbilde 31–38), `Lecture_12_Nov06.pdf` (lysbilde 19–38), `Lecture_13_Nov13.pdf` (lysbilde 1–45), `Lecture_14_Nov20.pdf` (lysbilde 1–15), Catsoulis kap. 10 (IrDA) og kap. 12 (via leselista), `BLE BT840F.pdf` og `microcontroller nRF52840.pdf` (oversikt), lab-nettsiden ttk4155.github.io/docs.
 
 > Disse temaene er pensum gjennom forelesningene. Jeg fant dem ikke i eksamenssettene 2021–2025. Les for forståelse, men bruk mindre tid her enn på kapittel 04 og 07.
 
@@ -74,6 +74,8 @@ L13 lysbilde 25–38:
 | Datarate | 11 Mbps | 1 Mbps | 250 kbps |
 
 Kilde: L13 lysbilde 38.
+
+**Bluetooth Low Energy i labben (frivillig)**: Lab-nettsiden har en frivillig ekstraøving med BLE og IoT («Extras»). Derfor ligger databladene for BT840F og nRF52840 i Canvas. nRF52840 er en SoC med ARM Cortex-M4F på 64 MHz og en 2,4 GHz-radio for Bluetooth 5 og IEEE 802.15.4. BT840F er en ferdig modul med denne brikken, 1 MB Flash, 256 KB RAM (databladene, oversiktssidene).
 
 ## IoT og LPWAN
 
