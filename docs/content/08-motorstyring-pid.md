@@ -1,6 +1,6 @@
 # 08 Motorstyring og PID-regulering
 
-**Kilder:** `TTK4155 Lab Lecture 4.pdf` (servo, enkoder, A3959, posisjonsregulator, solenoid), labmanual 3.7–3.8 (s. 45–50), eksamen 2025 Q10, 2024 Q12, 2022 Q17–Q18, 2021 P2d med LF, Catsoulis kap. 13 (via leselista: «motorstyring – PWM, H-bro, enkodere – svært relevant»).
+**Kilder:** `TTK4155 Lab Lecture 4.pdf` (servo, enkoder, A3959, posisjonsregulator, solenoid), labmanual 3.7–3.8 (s. 45–50), eksamen 2025 Q10, 2024 Q12, 2022 Q17–Q18, 2021 P2d med LF, Catsoulis kap. 13 (via leselista: «motorstyring – PWM, H-bro, enkodere – svært relevant»), `A3959-Datasheet.pdf`, `arduino_due_shield.pdf` (skjema datert 20.9.2024), dokumentasjonen for motorskjoldet på itk.ntnu.no (v26), `encoder_re30e.pdf`, `Transistor MPSA56.pdf`.
 
 ## Aktuatorer
 
@@ -15,11 +15,25 @@
 **DC-motor med driver A3959** (LL4, labmanual s. 48):
 
 - **Phase/enable**-styring: ENABLE får PWM (fart, der duty cycle bestemmer farten), og PHASE/DIR gir retning. Motoren virker selv som lavpassfilter.
-- En **H-bro** lar strømmen gå begge veier gjennom motoren (Catsoulis kap. 13, ⚠️ Usikker: boka er ikke lest direkte).
+- A3959-databladet: opptil ±3 A og 50 V, intern strømbegrensning med fast av-tid, valgbar langsom, rask eller blandet decay, SLEEP-inngang og termisk vern.
+
+**Motorskjoldet på node 2.** ⚠️ Usikker: Skjemaet i Canvas (`arduino_due_shield.pdf`, datert 2024) viser **A3959**. Dokumentasjonen for 2026-versjonen (v26) på itk.ntnu.no beskriver derimot **DRV8871** med en NOR-port som gjør PWM + retning om til de to inngangene driveren trenger. Hvilken driver som sitter på ditt kort, kommer an på versjonen. Styringen fra ATSAM er den samme (v26-dokumentasjonen):
+
+| Signal | Arduino-pinne | ATSAM3X8E | Merknad |
+| --- | --- | --- | --- |
+| MOTOR PWM (ENABLE) | D20 | PB12 | periferi B, PWM-kanal 0, under 200 kHz |
+| MOTOR DIR (PHASE) | D7 | PC23 | GPIO høy/lav |
+| QUAD A / B | D4 / D5 | PC26 / PC25 | TC2 kanal 0 i kvadraturmodus. D4 er også koblet til PA29 |
+| SERVO PWM | D21 | PB13 | periferi B, PWM-kanal 1, 50 Hz, 0,9–2,1 ms |
+| CANRX0 / CANTX0 | D68 / D69 | CAN0 | via MCP2562 |
+
+- Motoren får **9–12 V** på bananpluggene. En buck-omformer (AP64502) lager 8,3 V til servoen.
+- DRV8871 på v26-skjoldet har strømgrense satt til 1,9 A og er koblet for **fast decay** («coast»). Dokumentasjonen sier at dette er valgt med vilje: med slow decay ville motoren bremse av seg selv, og PID-regulatoren ville knapt hatt bruk for I- og D-leddet.
+- En **H-bro** lar strømmen gå begge veier gjennom motoren. Et diagonalt par brytere driver motoren i én retning, og to brytere på samme side må aldri lede samtidig (kortslutning). Motoren er induktiv, så strømmen må få et sted å gå når bryterne åpnes. Det er dette decay-modusene handler om.
 
 **Solenoid** (LL4, labmanual s. 48–49):
 
-- Trenger ca. 12 V og styres via **relé**. MCU-pinnen klarer ikke reléstrømmen, så en **transistor** (MPSA56) brukes som driver.
+- Trenger ca. 12 V og styres via **relé** (RG2L-5VDC i utstyrslista). MCU-pinnen klarer ikke reléstrømmen, så en **transistor** (MPSA56) brukes som driver. MPSA56 er en **PNP**-transistor for opptil 300 mA (databladet), og frihjulsdiodene i settet er 1N4005.
 - **Diode** over reléspolen fanger det induktive sparket. LL4: «Hvis node 2 resetter, bruker du trolig ikke dioden.»
 - Hold drivstrømmer unna digitale forsyninger, og bruk god avkobling.
 
@@ -27,7 +41,7 @@
 
 Labmanual s. 48, LL4:
 
-- Inkrementell enkoder: en slisset skive mellom LED og fotodetektor gir pulser. Antall slisser gir oppløsningen. Den teller **relativt**, fra 0 ved oppstart. En absolutt enkoder gir vinkelen direkte.
+- Enkoderen i labben er en optisk RE30E med kanalene A og B og en indekspuls Z. Den finnes med 100–1024 pulser per omdreining (databladet). Inkrementell enkoder: en slisset skive mellom LED og fotodetektor gir pulser. Antall slisser gir oppløsningen. Den teller **relativt**, fra 0 ved oppstart. En absolutt enkoder gir vinkelen direkte.
 - **Kvadratur**: to kanaler som er 90° forskjøvet, slik at rekkefølgen viser retningen.
 
 ```
@@ -35,7 +49,7 @@ A  __/‾‾\__/‾‾\__/‾‾\__
 B  ____/‾‾\__/‾‾\__/‾‾\   (B henger etter A → én retning; leder B → motsatt)
 ```
 
-- På ATSAM3X8E brukes **TC2 kanal 0 i kvadraturdekodermodus** (32-bit teller, registrene TC_CV, TC_BMR og TC_CCR). Telleren kan flyte over, og det er ikke det samme som mekaniske endestopp (LL4).
+- På ATSAM3X8E brukes **TC2 kanal 0 i kvadraturdekodermodus** (32-bit teller, registrene TC_CV, TC_BMR og TC_CCR). Telleren kan flyte over, og det er ikke det samme som mekaniske endestopp (LL4). Skjold-dokumentasjonen (v26) påpeker to ting: Block mode-registeret endrer modus for hele TC2-instansen, og XC0 må velges som klokke for kanal 0. TC2-blokken er kanal 6–8 i databladet, så kanal 0 i TC2 har peripheral-ID 33 i PMC.
 
 ## PID-regulator
 
