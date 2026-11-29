@@ -1,6 +1,6 @@
 # 05 A/D, D/A og analoge grensesnitt
 
-**Kilder:** `TTK4155 Lab Lecture 2.pdf` (seksjon Exercise 3: joystick og MAX156), `TTK4155 Lab Lecture 4.pdf` (IR og ADC på ATSAM), labmanual 3.3 (s. 34–35) og 3.7.3–3.7.4 (s. 45–46), eksamen 2025 Q1 + Q11, 2024 Q9, 2023 Q15, 2021 P1a med LF, Catsoulis kap. 13 (via leselista: «les hele, fokus på prinsipper»).
+**Kilder:** `TTK4155 Lab Lecture 2.pdf` (seksjon Exercise 3: joystick og MAX156), `TTK4155 Lab Lecture 4.pdf` (IR og ADC på ATSAM), labmanual 3.3 (s. 34–35) og 3.7.3–3.7.4 (s. 45–46), eksamen 2025 Q1 + Q11, 2024 Q9, 2023 Q15, 2021 P1a med LF, Catsoulis kap. 13 (via leselista: «les hele, fokus på prinsipper»), `ADC MAX156CNG+(1).pdf`, `OpAmp MCP602.pdf`, `photodiode_PD202B.pdf`, ATSAM3X8E-databladet (s. 2), utstyrslista (itk.ntnu.no).
 
 ## Begreper for ADC (analog-to-digital converter)
 
@@ -15,7 +15,7 @@ $$
 \text{LSB} = \frac{V_{ref}}{2^{n}}
 $$
 
-⚠️ Usikker: Om formelen bruker 2ⁿ eller 2ⁿ − 1, og hvordan den avrunder, er ulikt mellom datablader. Kildene jeg har lest, gir ingen fast regel. Bruk det databladet i oppgaven sier.
+MAX156-databladet bruker 1 LSB = FS/256 = FS/2ⁿ med FS = V_REF i unipolar modus. I bipolar modus er FS = 2·V_REF. ⚠️ Usikker: Nøyaktig hvor kodeovergangene ligger (½ LSB-forskyvning), står i en figur jeg ikke har lest i detalj, og det varierer mellom datablader. Bruk det databladet i oppgaven sier.
 
 ## ADC-er i labben og på eksamen
 
@@ -27,7 +27,13 @@ $$
 - **Trenger ekstern klokke**. Den lages med en timer i CTC- eller PWM-modus med 50 % duty, innenfor toleransen i databladet (LL2).
 - Joysticken har to potensiometre (X, Y) og en knapp som trekker til jord (labmanual s. 34). Touch-flatene behandles av AVR128DA64 på IO-kortet og sendes ut som analoge signaler via DAC.
 
-**ATSAM3X8E sin interne ADC** (LL4, labmanual s. 46–47): 0–3,3 V. Single-ended freerun er enklest. Registrene er ADC_MR, ADC_CHER, ADC_CR, ADC_CDR[n] og ADC_LCDR. ADC-en er en ekstrafunksjon, ikke periferi A/B (LL4 viser til seksjon 43.5.3).
+**Mer fra MAX156-databladet**:
+- Alle 4 kanalene har egen track/hold og **samples samtidig** på den fallende flanken av /WR. Konverteringen (SAR) tar 3,6 µs per kanal, og resultatene lagres i en intern RAM.
+- Kretsen har intern 2,5 V referanse og kan kjøre unipolar eller bipolar, single-ended eller differensielt.
+- Konfigurasjonen skrives på databussen: D0–D2 = A0–A2 (kanal), D3 = PD (power down), D4 = INH, D5 = BIP, D6 = DIFF og D7 = ALL. Med INH = 1 oppdateres bare konfigurasjonen. Den siste skrivingen (INH = 0) starter konverteringen.
+- **BUSY** går lav under konverteringen. Etterpå leses resultatene med påfølgende /RD-pulser.
+
+**ATSAM3X8E sin interne ADC** (LL4, labmanual s. 46–47). Databladet s. 2 oppgir 16 kanaler, 12 bit og 1 Msps, og det finnes også en 2-kanals 12-bit DAC. Inngangsområdet er 0–3,3 V. Single-ended freerun er enklest. Registrene er ADC_MR, ADC_CHER, ADC_CR, ADC_CDR[n] og ADC_LCDR. ADC-en er en ekstrafunksjon, ikke periferi A/B (LL4 viser til seksjon 43.5.3).
 
 **MCP3004** (eksamen 2025 Q11): 4-kanals 10-bit ADC med SPI (modus 0 eller 3). En lesing er 3 byte på SPI. Egen versjon av driveren:
 
@@ -78,10 +84,10 @@ Med 12-bit ADC blir trinnet 4,1 A/4096 ≈ **1,0 mA per telling**.
 
 Labmanual s. 45–47, LL4:
 
-- **Spenningsfølger** (op-amp med forsterkning 1) som buffer gir høy inngangs- og lav utgangsimpedans. Den brukes etter IR-fotodioden i labben og plasseres nær dioden for å redusere støy.
+- **Spenningsfølger** (op-amp med forsterkning 1) som buffer gir høy inngangs- og lav utgangsimpedans. Op-ampen i labben er MCP602: enkel forsyning 2,7–6 V, rail-to-rail utgang, inngangsområde som inkluderer jord, 2,8 MHz forsterkning × båndbredde. Databladet nevner selv «photo diode pre-amp» og «A/D converter driver» som bruksområder. Den brukes etter IR-fotodioden i labben og plasseres nær dioden for å redusere støy.
 - **RC-lavpass** for å filtrere støy. Et **digitalt filter** i programvaren tar resten (IR-målet: forsinkelse eller terskel mot sprett).
 - **Nivåtilpasning**: Ned fra 5 til 3,3 V kan gjøres med en spenningsdeler (1 kΩ/2 kΩ). Opp trengs en nivåomformer eller en rask optokobler. Analoge signaler tilpasses med op-amp-krets. **Kontroller alltid at signalet er innenfor 0–3,3 V før det kobles til ATSAM**.
-- **IR-fotodiode**: Strømmen øker med lyset. Velg motstanden etter databladet slik at spenningen havner i ADC-området.
+- **IR-fotodiode**: Strømmen øker med lyset. IR-LED-en er TSHA5200 (875 nm). Canvas har databladet for PD202B, mens utstyrslista for 2026 oppgir SFH203-FA (svart) som fotodiode. Velg motstanden etter databladet slik at spenningen havner i ADC-området.
 
 ## DAC (digital-to-analog)
 
