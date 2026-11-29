@@ -12,6 +12,8 @@
   --ok-myk: #e3f2e8;
   --adv: #a15c00;
   --adv-myk: #fbefdc;
+  --feil: #b3261e;
+  --feil-myk: #fbe9e7;
   --kode-bg: #f4f2ec;
   --skygge: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
   --brodtekst: "Charter", "Iowan Old Style", "Source Serif Pro", Georgia, serif;
@@ -32,6 +34,8 @@
   --ok-myk: #1b3326;
   --adv: #f0b35a;
   --adv-myk: #3a2c16;
+  --feil: #f28b82;
+  --feil-myk: #3b1f1d;
   --kode-bg: #20242a;
   --skygge: 0 1px 2px rgba(0,0,0,.4);
 }
@@ -125,6 +129,37 @@ main:focus { outline: none; }
 .blaing a:hover { border-color: var(--aksent); }
 .blaing a small { display: block; color: var(--dempet); }
 .blaing .neste { text-align: right; }
+
+/* Kapitteltest */
+.til-quiz { font-weight: 600; text-decoration: none; }
+.til-quiz:hover { text-decoration: underline; }
+.quiz { scroll-margin-top: calc(var(--toppbredde) + .75rem); margin-top: 3rem; padding-top: 1.5rem; border-top: 2px solid var(--linje); font-family: var(--ui); }
+.quiz h2 { margin-top: 0; }
+.quiz-ingress { color: var(--dempet); }
+.quiz-liste { padding-left: 1.4rem; }
+.sporsmal { margin: 0 0 1.4rem; }
+.sp-tekst { margin: 0 0 .5rem; font-weight: 600; }
+.valg { display: grid; gap: .4rem; }
+.valg-knapp { text-align: left; font: inherit; font-size: .95rem; line-height: 1.4; padding: .5rem .75rem; border: 1px solid var(--linje); border-radius: .45rem; background: var(--flate); color: var(--tekst); cursor: pointer; }
+.valg-knapp:hover { border-color: var(--aksent); background: var(--aksent-myk); }
+.valg-knapp[aria-disabled="true"] { cursor: default; }
+.valg-knapp[aria-disabled="true"]:hover { border-color: var(--linje); background: var(--flate); }
+.valg-knapp.riktig, .valg-knapp.riktig:hover { border-color: var(--ok); background: var(--ok-myk); }
+.valg-knapp.feil, .valg-knapp.feil:hover { border-color: var(--feil); background: var(--feil-myk); }
+.valg-knapp.riktig::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.valg-knapp.feil::before { content: "✗ "; color: var(--feil); font-weight: 700; }
+.besvart .valg-knapp:not(.riktig):not(.feil) { opacity: .65; }
+.svar:empty { display: none; }
+.svar { margin-top: .5rem; padding: .55rem .75rem; border-radius: .45rem; font-size: .93rem; line-height: 1.5; }
+.var-riktig .svar { background: var(--ok-myk); }
+.var-feil .svar { background: var(--feil-myk); }
+.quiz-status.ferdig { position: static; }
+.quiz-status { position: sticky; bottom: 0; background: var(--bg); padding: .6rem 0; border-top: 1px solid var(--linje); color: var(--dempet); font-size: .9rem; }
+.quiz-resultat { color: var(--tekst); font-size: 1rem; margin-bottom: .3rem; }
+.sidemeny li a[data-id] { display: flex; align-items: baseline; }
+.sidemeny li a[data-id] .nr { flex: none; }
+.sidemeny .quiz-merke { flex: none; margin-left: auto; padding-left: .4rem; font-size: .72rem; color: var(--dempet); font-variant-numeric: tabular-nums; }
+.sidemeny .quiz-merke.alt-riktig { color: var(--ok); }
 
 /* Kort og forside */
 .kort { background: var(--flate); border: 1px solid var(--linje); border-radius: .6rem; padding: 1rem 1.2rem; box-shadow: var(--skygge); }
