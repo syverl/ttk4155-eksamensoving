@@ -30,6 +30,8 @@ Fagbegrepene er sortert etter tema. Den engelske termen er den du ser i eksamens
 | multiplekset adresse-/databuss | multiplexed address/data bus |
 | lese-/skrivestrobe | read/write strobe (/RD, /WR) |
 | ventetilstand | wait state |
+| busshvile, bussholder | bus keeper |
+| aksesstid | access time |
 | flyktig / ikke-flyktig minne | volatile / non-volatile memory |
 
 ## Avbrudd og timere
@@ -96,6 +98,8 @@ Fagbegrepene er sortert etter tema. Den engelske termen er den du ser i eksamens
 | samplingspunkt | sample point |
 | resynkronisering, hoppbredde | resynchronization, sync jump width (SJW) |
 | maske og filter | mask and filter (acceptance filtering) |
+| postkasse (CAN-buffer i ATSAM) | mailbox |
+| enkeltforsøk | one-shot mode |
 | vertsmaskin | host |
 | endepunkt | endpoint |
 | trestjerne-topologi | tiered star topology |
@@ -116,4 +120,6 @@ Fagbegrepene er sortert etter tema. Den engelske termen er den du ser i eksamens
 | dødbånd | dead band |
 | kvadraturenkoder (inkrementell/absolutt) | quadrature encoder (incremental/absolute) |
 | H-bro | H-bridge |
+| rask/langsom strømavtaking | fast/slow current decay |
+| ladepumpe | charge pump |
 | relé, magnetspole | relay, solenoid |
