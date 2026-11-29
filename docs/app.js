@@ -1,0 +1,478 @@
+/* TTK4155 eksamensøving – enkel statisk app uten byggesteg.
+ * Ruter (hash): #/  #/kapittel/<id>[/<anker>]  #/side/<navn>[/<anker>]  #/formelark
+ *               #/plan  #/oppgaver  #/sok/<søkeord>
+ */
+(function () {
+  'use strict';
+
+  var EKSAMEN = new Date('2026-12-05T09:00:00+01:00');
+  var KAPITLER = [
+    { id: '00-oversikt', tittel: 'Oversikt: pensum, format og strategi' },
+    { id: '01-elektronikk-og-strom', tittel: 'Elektronikk og strømforsyning' },
+    { id: '02-mikrokontroller-og-c', tittel: 'Mikrokontroller, GPIO og modulær C' },
+    { id: '03-minne-og-adressedekoding', tittel: 'Minne, ekstern buss og adressedekoding' },
+    { id: '04-avbrudd-timere-pwm', tittel: 'Avbrudd, timere, PWM og scheduling' },
+    { id: '05-adc-dac-analog', tittel: 'A/D, D/A og analoge grensesnitt' },
+    { id: '06-serielle-busser', tittel: 'Serielle busser: SPI, I2C, UART, RS-485, USB' },
+    { id: '07-can', tittel: 'CAN-bus' },
+    { id: '08-motorstyring-pid', tittel: 'Motorstyring og PID-regulering' },
+    { id: '09-labsystemet', tittel: 'Labsystemet (ping-pong)' },
+    { id: '10-nettverk-tradlost-industri', tittel: 'Ethernet, trådløst, IoT og industriformater' }
+  ];
+  var SIDER = {
+    eksamensanalyse: 'Eksamensanalyse',
+    ordliste: 'Ordliste',
+    kilder: 'Kilder og «ikke lest»',
+    formelark: 'Formelark'
+  };
+
+  /* ---------- Lagring (localStorage kan mangle eller kaste) ---------- */
+  var minne = {};
+  var lager = {
+    hent: function (nokkel, standard) {
+      try {
+        var v = window.localStorage.getItem(nokkel);
+        return v === null ? standard : JSON.parse(v);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(minne, nokkel) ? minne[nokkel] : standard;
+      }
+    },
+    sett: function (nokkel, verdi) {
+      minne[nokkel] = verdi;
+      try { window.localStorage.setItem(nokkel, JSON.stringify(verdi)); } catch (e) { /* bare i minnet */ }
+    }
+  };
+  var N_PLAN = 'ttk4155-plan', N_OPPG = 'ttk4155-oppgaver', N_TEMA = 'ttk4155-tema';
+
+  /* ---------- Henting med hurtigbuffer ---------- */
+  var buffer = {};
+  function hent(sti, somJson) {
+    var nokkel = sti + (somJson ? '#json' : '');
+    if (!buffer[nokkel]) {
+      buffer[nokkel] = fetch(sti, { cache: 'no-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('Kunne ikke hente ' + sti + ' (' + r.status + ')');
+        return somJson ? r.json() : r.text();
+      }).catch(function (e) { delete buffer[nokkel]; throw e; });
+    }
+    return buffer[nokkel];
+  }
+
+  /* ---------- Hjelpere ---------- */
+  var $ = function (sel, rot) { return (rot || document).querySelector(sel); };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function slug(t) {
+    return String(t).toLowerCase()
+      .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'seksjon';
+  }
+  function kapittel(id) { for (var i = 0; i < KAPITLER.length; i++) if (KAPITLER[i].id === id) return i; return -1; }
+  function iDag() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  var innhold = $('#innhold');
+  function vis(html) { innhold.innerHTML = html; }
+  function feil(e) {
+    var lokal = location.protocol === 'file:';
+    vis('<div class="feil"><strong>Noe gikk galt.</strong> ' + esc(e && e.message ? e.message : e) +
+      (lokal ? '<br>Siden må serveres over http (f.eks. GitHub Pages eller <code>python3 -m http.server</code> i <code>docs/</code>), ikke åpnes som fil.' : '') +
+      '</div>');
+  }
+
+  /* ---------- Markdown + matte + kode ---------- */
+  function rendreMarkdown(md) {
+    // 1) Skjerm kodeblokker, 2) bytt ut $$…$$ med plassholdere, 3) marked, 4) sett inn KaTeX
+    var matte = [];
+    var deler = md.split(/(```[\s\S]*?```)/g);
+    for (var i = 0; i < deler.length; i++) {
+      if (deler[i].indexOf('```') === 0) continue;
+      deler[i] = deler[i].replace(/\$\$([\s\S]+?)\$\$/g, function (_, tex) {
+        matte.push(tex.trim());
+        return '\n\n@@MATTE' + (matte.length - 1) + '@@\n\n';
+      });
+    }
+    var html = window.marked ? window.marked.parse(deler.join(''), { gfm: true, mangle: false, headerIds: false })
+      : '<pre>' + esc(md) + '</pre>';
+    html = html.replace(/(?:<p>)?@@MATTE(\d+)@@(?:<\/p>)?/g, function (_, n) {
+      var tex = matte[+n];
+      if (window.katex) {
+        try { return window.katex.renderToString(tex, { displayMode: true, throwOnError: false }); } catch (e) { /* fall gjennom */ }
+      }
+      return '<pre>' + esc(tex) + '</pre>';
+    });
+    html = html.replace(/⚠️ Usikker/g, '<span class="usikker">⚠️ Usikker</span>');
+    return html;
+  }
+  function etterbehandle(rot) {
+    if (window.hljs) {
+      rot.querySelectorAll('pre code').forEach(function (b) {
+        if (!b.className) b.classList.add('language-plaintext');
+        try { window.hljs.highlightElement(b); } catch (e) { /* ignorer */ }
+      });
+    }
+    var brukt = {};
+    rot.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      var s = slug(h.textContent), base = s, n = 2;
+      while (brukt[s]) s = base + '-' + (n++);
+      brukt[s] = 1; h.id = s;
+    });
+    rot.querySelectorAll('table').forEach(function (t) { t.setAttribute('tabindex', '0'); });
+  }
+  function innholdsliste(rot, prefiks) {
+    var hs = rot.querySelectorAll('h2, h3');
+    if (hs.length < 2) return '';
+    var li = Array.prototype.map.call(hs, function (h) {
+      return '<li class="' + (h.tagName === 'H3' ? 'niva3' : 'niva2') + '"><a href="' + prefiks + '/' + h.id + '">' + esc(h.textContent) + '</a></li>';
+    }).join('');
+    return '<details class="toc" open><summary>Innhold</summary><ul>' + li + '</ul></details>';
+  }
+  function rullTil(anker) {
+    if (anker) {
+      var el = document.getElementById(anker);
+      if (el) { el.scrollIntoView(); return; }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Sidemeny og navigasjon ---------- */
+  function byggSidemeny() {
+    $('#kapittelliste').innerHTML = KAPITLER.map(function (k) {
+      return '<li><a href="#/kapittel/' + k.id + '" data-id="' + k.id + '"><span class="nr">' + k.id.slice(0, 2) + '</span>' + esc(k.tittel) + '</a></li>';
+    }).join('');
+  }
+  function markerAktiv(rute, id) {
+    document.querySelectorAll('.hovedmeny a').forEach(function (a) { a.classList.toggle('aktiv', a.getAttribute('data-rute') === rute); });
+    document.querySelectorAll('.sidemeny a').forEach(function (a) {
+      var h = a.getAttribute('href');
+      a.classList.toggle('aktiv', (rute === 'kapittel' && a.getAttribute('data-id') === id) ||
+        (rute === 'side' && h === '#/side/' + id) || (rute === 'formelark' && h === '#/formelark'));
+    });
+  }
+
+  /* ---------- Sider ---------- */
+  function visKapittel(id, anker) {
+    var i = kapittel(id);
+    if (i < 0) { feil('Fant ikke kapittel «' + id + '».'); return; }
+    document.title = KAPITLER[i].tittel + ' – TTK4155';
+    return hent('content/' + id + '.md').then(function (md) {
+      var forrige = KAPITLER[i - 1], neste = KAPITLER[i + 1];
+      vis('<article class="artikkel"><div class="kapittel-topp">Kapittel ' + id.slice(0, 2) + ' av ' + String(KAPITLER.length - 1).padStart(2, '0') +
+        '</div><div id="kropp">' + rendreMarkdown(md) + '</div>' +
+        '<nav class="blaing" aria-label="Forrige og neste kapittel">' +
+        (forrige ? '<a class="forrige" href="#/kapittel/' + forrige.id + '"><small>← Forrige</small>' + esc(forrige.tittel) + '</a>' : '<span></span>') +
+        (neste ? '<a class="neste" href="#/kapittel/' + neste.id + '"><small>Neste →</small>' + esc(neste.tittel) + '</a>' : '<span></span>') +
+        '</nav></article>');
+      var kropp = $('#kropp');
+      etterbehandle(kropp);
+      var h1 = kropp.querySelector('h1');
+      var toc = innholdsliste(kropp, '#/kapittel/' + id);
+      if (toc) { if (h1) h1.insertAdjacentHTML('afterend', toc); else kropp.insertAdjacentHTML('afterbegin', toc); }
+      rullTil(anker);
+    });
+  }
+
+  function visSide(navn, anker) {
+    if (!SIDER[navn]) { feil('Ukjent side «' + navn + '».'); return; }
+    document.title = SIDER[navn] + ' – TTK4155';
+    return hent('content/' + navn + '.md').then(function (md) {
+      var ekstra = navn === 'formelark'
+        ? '<p class="ikke-utskrift"><button class="knapp" onclick="window.print()">Skriv ut formelarket</button></p>' : '';
+      vis('<article class="artikkel">' + ekstra + '<div id="kropp">' + rendreMarkdown(md) + '</div></article>');
+      var kropp = $('#kropp');
+      etterbehandle(kropp);
+      if (navn !== 'formelark') {
+        var toc = innholdsliste(kropp, '#/side/' + navn);
+        var h1 = kropp.querySelector('h1');
+        if (toc && h1) h1.insertAdjacentHTML('afterend', toc);
+      }
+      rullTil(anker);
+    });
+  }
+
+  function planFremdrift(plan) {
+    var ferdig = lager.hent(N_PLAN, {}), tot = 0, ok = 0;
+    plan.dager.forEach(function (d) { d.blokker.forEach(function (b) { tot++; if (ferdig[b.id]) ok++; }); });
+    return { tot: tot, ok: ok, pst: tot ? Math.round(100 * ok / tot) : 0 };
+  }
+  function oppgFremdrift(oppg) {
+    var st = lager.hent(N_OPPG, {}), lost = 0, usikker = 0;
+    oppg.forEach(function (o) { if (st[o.id] === 'lost') lost++; else if (st[o.id] === 'usikker') usikker++; });
+    return { tot: oppg.length, lost: lost, usikker: usikker };
+  }
+  function lenkerForBlokk(b) {
+    var l = (b.kapitler || []).map(function (k) {
+      var i = kapittel(k);
+      return '<a class="chip" href="#/kapittel/' + k + '">K' + k.slice(0, 2) + (i >= 0 ? ' ' + esc(KAPITLER[i].tittel.split(':')[0]) : '') + '</a>';
+    });
+    (b.oppgaver || []).forEach(function (o) { l.push('<a class="chip" href="#/oppgaver/id/' + encodeURIComponent(o) + '">' + esc(o) + '</a>'); });
+    return l.length ? '<div class="lenker">' + l.join('') + '</div>' : '';
+  }
+  function blokkHtml(b, ferdig) {
+    var f = !!ferdig[b.id];
+    return '<label class="blokk' + (f ? ' ferdig' : '') + '"><input type="checkbox" data-blokk="' + esc(b.id) + '"' + (f ? ' checked' : '') + '>' +
+      '<span><span class="del">' + esc(b.del) + (b.tid ? ' <span class="tid">' + esc(b.tid) + '</span>' : '') + '</span><br>' +
+      '<span class="tekst">' + esc(b.tekst) + '</span></span>' + lenkerForBlokk(b) + '</label>';
+  }
+  function koblePlanBokser(rot, etter) {
+    rot.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t.matches || !t.matches('input[data-blokk]')) return;
+      var ferdig = lager.hent(N_PLAN, {});
+      if (t.checked) ferdig[t.getAttribute('data-blokk')] = true; else delete ferdig[t.getAttribute('data-blokk')];
+      lager.sett(N_PLAN, ferdig);
+      t.closest('.blokk').classList.toggle('ferdig', t.checked);
+      if (etter) etter();
+    });
+  }
+
+  var tikker = null;
+  function oppdaterNedtelling() {
+    var el = $('#nedtelling');
+    if (!el) { clearInterval(tikker); tikker = null; return; }
+    var ms = EKSAMEN - new Date();
+    if (ms <= 0) { el.textContent = 'Eksamen har startet – lykke til!'; return; }
+    var d = Math.floor(ms / 864e5), t = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+    el.textContent = d + ' d ' + String(t).padStart(2, '0') + ' t ' + String(m).padStart(2, '0') + ' m ' + String(s).padStart(2, '0') + ' s';
+  }
+
+  function visHjem() {
+    document.title = 'TTK4155 Byggern – eksamensøving';
+    return Promise.all([hent('content/ovingsplan.json', true), hent('content/oppgaver.json', true)]).then(function (r) {
+      var plan = r[0], oppg = r[1], ferdig = lager.hent(N_PLAN, {});
+      var dato = iDag(), dag = null;
+      plan.dager.forEach(function (d) { if (d.dato === dato) dag = d; });
+      var forst = plan.dager[0], sist = plan.dager[plan.dager.length - 1];
+      var dagHtml;
+      if (dag) {
+        dagHtml = '<h2>I dag: ' + esc(dag.navn) + '</h2>' + dag.blokker.map(function (b) { return blokkHtml(b, ferdig); }).join('');
+      } else if (dato < forst.dato) {
+        dagHtml = '<h2>Planen starter ' + esc(forst.navn) + '</h2>' + forst.blokker.map(function (b) { return blokkHtml(b, ferdig); }).join('');
+      } else {
+        dagHtml = '<h2>Planperioden er over</h2><p>Siste dag var ' + esc(sist.navn) + '. <a href="#/plan">Se hele planen</a>.</p>';
+      }
+      vis('<h1 class="side-tittel">TTK4155 Byggern – eksamensøving</h1>' +
+        '<p class="ingress">Egne oppsummeringer, øvingsplan og oppgavebank. Skoleeksamen i Inspera lørdag 5. desember 2026 kl. 09:00–13:00.</p>' +
+        '<div class="rutenett">' +
+        '<div class="kort"><div class="etikett">Tid igjen til eksamen</div><div class="nedtelling" id="nedtelling">–</div></div>' +
+        '<div class="kort"><div class="etikett">Øvingsplan</div><div class="stolpe"><div id="plan-stolpe"></div></div><div id="plan-tekst"></div></div>' +
+        '<div class="kort"><div class="etikett">Oppgavebank</div><div class="stolpe"><div id="oppg-stolpe"></div></div><div id="oppg-tekst"></div></div>' +
+        '</div>' +
+        '<section class="kort dag' + (dag ? ' idag' : '') + '" id="dagens">' + dagHtml + '</section>' +
+        '<p><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/kapittel/00-oversikt">Start kompendiet</a> <a class="knapp" href="#/oppgaver">Oppgavebank</a> <a class="knapp" href="#/formelark">Formelark</a></p>');
+      function oppdater() {
+        var p = planFremdrift(plan), o = oppgFremdrift(oppg);
+        $('#plan-stolpe').style.width = p.pst + '%';
+        $('#plan-tekst').textContent = p.pst + ' % fullført (' + p.ok + ' av ' + p.tot + ' blokker)';
+        var op = o.tot ? Math.round(100 * o.lost / o.tot) : 0;
+        $('#oppg-stolpe').style.width = op + '%';
+        $('#oppg-tekst').textContent = o.lost + ' av ' + o.tot + ' løst, ' + o.usikker + ' usikre';
+      }
+      oppdater();
+      koblePlanBokser($('#dagens'), oppdater);
+      oppdaterNedtelling();
+      if (!tikker) tikker = setInterval(oppdaterNedtelling, 1000);
+    });
+  }
+
+  function visPlan() {
+    document.title = 'Øvingsplan – TTK4155';
+    return hent('content/ovingsplan.json', true).then(function (plan) {
+      var ferdig = lager.hent(N_PLAN, {}), dato = iDag();
+      var html = '<h1 class="side-tittel">Øvingsplan 29.11–05.12</h1><p class="ingress">' + esc(plan.beskrivelse || '') + '</p>' +
+        '<div class="kort"><div class="stolpe"><div id="plan-stolpe"></div></div><div id="plan-tekst"></div></div>';
+      plan.dager.forEach(function (d) {
+        html += '<section class="kort dag' + (d.dato === dato ? ' idag' : '') + '"><h2>' + esc(d.navn) +
+          (d.dato === dato ? ' <span class="merke">I dag</span>' : '') + '</h2>' +
+          d.blokker.map(function (b) { return blokkHtml(b, ferdig); }).join('') + '</section>';
+      });
+      html += '<p class="ikke-utskrift"><button class="knapp" id="nullstill-plan">Nullstill avkrysninger</button></p>';
+      vis(html);
+      function oppdater() {
+        var p = planFremdrift(plan);
+        $('#plan-stolpe').style.width = p.pst + '%';
+        $('#plan-tekst').textContent = p.pst + ' % fullført (' + p.ok + ' av ' + p.tot + ' blokker)';
+      }
+      oppdater();
+      koblePlanBokser(innhold, oppdater);
+      $('#nullstill-plan').addEventListener('click', function () {
+        if (window.confirm('Fjerne alle avkrysninger i planen?')) { lager.sett(N_PLAN, {}); visPlan(); }
+      });
+      var idag = $('.dag.idag');
+      if (idag) idag.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+    });
+  }
+
+  var filter = { tema: '', ar: '', status: '' };
+  function visOppgaver(fokusId) {
+    document.title = 'Oppgavebank – TTK4155';
+    return hent('content/oppgaver.json', true).then(function (oppg) {
+      var temaer = [], ar = [];
+      oppg.forEach(function (o) { if (temaer.indexOf(o.tema) < 0) temaer.push(o.tema); if (ar.indexOf(o.ar) < 0) ar.push(o.ar); });
+      temaer.sort(); ar.sort().reverse();
+      if (fokusId) filter = { tema: '', ar: '', status: '' };
+      function valg(liste, valgt, alle) {
+        return '<option value="">' + alle + '</option>' + liste.map(function (v) {
+          return '<option value="' + esc(v) + '"' + (String(v) === String(valgt) ? ' selected' : '') + '>' + esc(v) + '</option>';
+        }).join('');
+      }
+      vis('<h1 class="side-tittel">Oppgavebank</h1>' +
+        '<p class="ingress">Oppgaver fra eksamen 2021–2025 sortert på tema. Selve oppgavene og løsningsforslagene ligger i Canvas (modulen «Previous exams»). Vanskelighetsgraden er mitt eget anslag.</p>' +
+        '<div class="filtre">' +
+        '<label>Tema<select id="f-tema">' + valg(temaer, filter.tema, 'Alle temaer') + '</select></label>' +
+        '<label>År<select id="f-ar">' + valg(ar, filter.ar, 'Alle år') + '</select></label>' +
+        '<label>Status<select id="f-status"><option value="">Alle</option>' +
+        [['ikke', 'Ikke gjort'], ['lost', 'Løst'], ['usikker', 'Usikker']].map(function (s) {
+          return '<option value="' + s[0] + '"' + (filter.status === s[0] ? ' selected' : '') + '>' + s[1] + '</option>';
+        }).join('') + '</select></label>' +
+        '<span class="teller" id="teller"></span></div><div id="liste"></div>');
+      function tegn() {
+        var st = lager.hent(N_OPPG, {});
+        var vist = oppg.filter(function (o) {
+          var s = st[o.id] || 'ikke';
+          return (!filter.tema || o.tema === filter.tema) && (!filter.ar || String(o.ar) === String(filter.ar)) && (!filter.status || s === filter.status);
+        });
+        $('#teller').textContent = vist.length + ' av ' + oppg.length + ' oppgaver';
+        $('#liste').innerHTML = vist.map(function (o) {
+          var s = st[o.id] || 'ikke';
+          function k(verdi, tekst, kl) {
+            return '<button type="button" class="' + kl + '" data-id="' + esc(o.id) + '" data-status="' + verdi + '" aria-pressed="' + (s === verdi) + '">' + tekst + '</button>';
+          }
+          var i = kapittel(o.kapittel);
+          return '<div class="oppgave" id="o-' + esc(o.id) + '"><div><h3>' + esc(o.ar) + ' oppgave ' + esc(o.nr) + ': ' + esc(o.tittel) + '</h3>' +
+            '<div class="meta">' + esc(o.tema) + ' · ' + esc(o.type) + (o.poeng ? ' · ' + esc(o.poeng) + ' p' : '') + ' · ' + esc(o.vanskelighet) +
+            (i >= 0 ? ' · <a href="#/kapittel/' + o.kapittel + '">K' + o.kapittel.slice(0, 2) + '</a>' : '') + '</div></div>' +
+            '<div class="status" role="group" aria-label="Status">' + k('lost', 'Løst', 's-lost') + k('usikker', 'Usikker', 's-usikker') + k('ikke', 'Ikke gjort', 's-ikke') + '</div>' +
+            (o.notat ? '<p class="notat">' + esc(o.notat) + '</p>' : '') + '</div>';
+        }).join('') || '<p>Ingen oppgaver passer filteret.</p>';
+      }
+      tegn();
+      ['tema', 'ar', 'status'].forEach(function (f) {
+        $('#f-' + f).addEventListener('change', function (e) { filter[f] = e.target.value; tegn(); });
+      });
+      $('#liste').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-status]');
+        if (!b) return;
+        var st = lager.hent(N_OPPG, {});
+        if (b.getAttribute('data-status') === 'ikke') delete st[b.getAttribute('data-id')];
+        else st[b.getAttribute('data-id')] = b.getAttribute('data-status');
+        lager.sett(N_OPPG, st);
+        tegn();
+      });
+      if (fokusId) {
+        var el = document.getElementById('o-' + fokusId);
+        if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('kort'); } else window.scrollTo(0, 0);
+      } else window.scrollTo(0, 0);
+    });
+  }
+
+  /* ---------- Søk ---------- */
+  var indeks = null;
+  function byggIndeks() {
+    if (indeks) return Promise.resolve(indeks);
+    var kilder = KAPITLER.map(function (k) { return { sti: 'content/' + k.id + '.md', lenke: '#/kapittel/' + k.id, tittel: k.tittel }; });
+    Object.keys(SIDER).forEach(function (n) {
+      kilder.push({ sti: 'content/' + n + '.md', lenke: n === 'formelark' ? '#/formelark' : '#/side/' + n, tittel: SIDER[n] });
+    });
+    return Promise.all(kilder.map(function (k) {
+      return hent(k.sti).then(function (md) { return { k: k, md: md }; }, function () { return { k: k, md: '' }; });
+    })).then(function (alle) {
+      indeks = [];
+      alle.forEach(function (a) {
+        var brukt = {}, overskrift = a.k.tittel, anker = '', tekst = [];
+        function lagre() {
+          var t = tekst.join(' ').replace(/[`*_>|#$\\]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (t) indeks.push({ lenke: a.k.lenke + (anker ? '/' + anker : ''), kilde: a.k.tittel, overskrift: overskrift, tekst: t });
+          tekst = [];
+        }
+        var iKode = false;
+        a.md.split('\n').forEach(function (linje) {
+          if (/^```/.test(linje)) iKode = !iKode;
+          var m = !iKode && /^(#{1,3})\s+(.*)$/.exec(linje);
+          if (m) {
+            lagre();
+            overskrift = m[2].trim();
+            var s = slug(overskrift), base = s, n = 2;
+            while (brukt[s]) s = base + '-' + (n++);
+            brukt[s] = 1;
+            anker = m[1].length === 1 ? '' : s;
+          } else tekst.push(linje);
+        });
+        lagre();
+      });
+      return indeks;
+    });
+  }
+  function visSok(q) {
+    document.title = 'Søk – TTK4155';
+    $('#sok-felt').value = q;
+    var ord = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!ord.length) { vis('<h1 class="side-tittel">Søk</h1><p>Skriv et søkeord i feltet øverst.</p>'); return; }
+    vis('<p class="laster">Søker …</p>');
+    return byggIndeks().then(function (ix) {
+      var treff = ix.filter(function (s) {
+        var hay = (s.overskrift + ' ' + s.tekst).toLowerCase();
+        return ord.every(function (o) { return hay.indexOf(o) >= 0; });
+      });
+      var rx = new RegExp('(' + ord.map(function (o) { return o.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+      function utdrag(t) {
+        var lav = t.toLowerCase(), p = lav.indexOf(ord[0]);
+        var start = Math.max(0, p - 80), u = (start ? '…' : '') + t.slice(start, start + 220) + (t.length > start + 220 ? '…' : '');
+        return esc(u).replace(rx, '<mark>$1</mark>');
+      }
+      vis('<h1 class="side-tittel">Søk: «' + esc(q) + '»</h1><p class="teller">' + treff.length + ' treff</p>' +
+        treff.slice(0, 60).map(function (s) {
+          return '<div class="treff"><a href="' + s.lenke + '">' + esc(s.overskrift) + '</a> <span class="teller">· ' + esc(s.kilde) + '</span><p>' + utdrag(s.tekst) + '</p></div>';
+        }).join('') + (treff.length > 60 ? '<p>Viser de 60 første treffene.</p>' : ''));
+      window.scrollTo(0, 0);
+    });
+  }
+
+  /* ---------- Ruter ---------- */
+  function ruter() {
+    document.body.classList.remove('meny-apen');
+    $('#meny-knapp').setAttribute('aria-expanded', 'false');
+    var h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    var d = h.split('/');
+    var p;
+    if (!h) { markerAktiv('hjem'); p = visHjem(); }
+    else if (d[0] === 'kapittel') { markerAktiv('kapittel', d[1]); p = visKapittel(d[1], d[2]); }
+    else if (d[0] === 'side') { markerAktiv('side', d[1]); p = visSide(d[1], d[2]); }
+    else if (d[0] === 'formelark') { markerAktiv('formelark'); p = visSide('formelark', d[1]); }
+    else if (d[0] === 'plan') { markerAktiv('plan'); p = visPlan(); }
+    else if (d[0] === 'oppgaver') { markerAktiv('oppgaver'); p = visOppgaver(d[1] === 'id' ? d.slice(2).join('/') : null); }
+    else if (d[0] === 'sok') { markerAktiv('sok'); p = visSok(d.slice(1).join('/')); }
+    else { markerAktiv(''); feil('Fant ikke siden «' + h + '».'); }
+    if (p && p.catch) p.catch(feil);
+  }
+
+  /* ---------- Tema og meny ---------- */
+  function settTema(t) {
+    document.documentElement.setAttribute('data-tema', t);
+    var lys = document.getElementById('hljs-light'), mork = document.getElementById('hljs-dark');
+    if (lys && mork) { lys.disabled = t === 'mork'; mork.disabled = t !== 'mork'; }
+  }
+  settTema(document.documentElement.getAttribute('data-tema') || 'lys');
+  $('#tema-knapp').addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-tema') === 'mork' ? 'lys' : 'mork';
+    settTema(t);
+    try { localStorage.setItem(N_TEMA, t); } catch (e) { /* ok */ }
+  });
+  $('#meny-knapp').addEventListener('click', function () {
+    var apen = document.body.classList.toggle('meny-apen');
+    this.setAttribute('aria-expanded', String(apen));
+  });
+  $('#sok-skjema').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('#sok-felt').value.trim();
+    location.hash = '#/sok/' + encodeURIComponent(q);
+  });
+
+  byggSidemeny();
+  window.addEventListener('hashchange', ruter);
+  ruter();
+})();
