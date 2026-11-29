@@ -5,7 +5,6 @@
 (function () {
   'use strict';
 
-  var EKSAMEN = new Date('2026-12-05T09:00:00+01:00');
   var KAPITLER = [
     { id: '00-oversikt', tittel: 'Oversikt: pensum, format og strategi' },
     { id: '01-elektronikk-og-strom', tittel: 'Elektronikk og strømforsyning' },
@@ -349,16 +348,6 @@
     });
   }
 
-  var tikker = null;
-  function oppdaterNedtelling() {
-    var el = $('#nedtelling');
-    if (!el) { clearInterval(tikker); tikker = null; return; }
-    var ms = EKSAMEN - new Date();
-    if (ms <= 0) { el.textContent = 'Eksamen har startet – lykke til!'; return; }
-    var d = Math.floor(ms / 864e5), t = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
-    el.textContent = d + ' d ' + String(t).padStart(2, '0') + ' t ' + String(m).padStart(2, '0') + ' m ' + String(s).padStart(2, '0') + ' s';
-  }
-
   function visHjem() {
     document.title = 'TTK4155 Byggern – eksamensøving';
     return Promise.all([hent('content/ovingsplan.json', true), hent('content/oppgaver.json', true)]).then(function (r) {
@@ -375,9 +364,8 @@
         dagHtml = '<h2>Planperioden er over</h2><p>Siste dag var ' + esc(sist.navn) + '. <a href="#/plan">Se hele planen</a>.</p>';
       }
       vis('<h1 class="side-tittel">TTK4155 Byggern – eksamensøving</h1>' +
-        '<p class="ingress">Egne oppsummeringer, øvingsplan og oppgavebank. Skoleeksamen i Inspera lørdag 5. desember 2026 kl. 09:00–13:00.</p>' +
+        '<p class="ingress">Egne oppsummeringer, øvingsplan, oppgavebank og kapitteltester.</p>' +
         '<div class="rutenett">' +
-        '<div class="kort"><div class="etikett">Tid igjen til eksamen</div><div class="nedtelling" id="nedtelling">–</div></div>' +
         '<div class="kort"><div class="etikett">Øvingsplan</div><div class="stolpe"><div id="plan-stolpe"></div></div><div id="plan-tekst"></div></div>' +
         '<div class="kort"><div class="etikett">Oppgavebank</div><div class="stolpe"><div id="oppg-stolpe"></div></div><div id="oppg-tekst"></div></div>' +
         '<div class="kort"><div class="etikett">Kapitteltester</div><div class="stolpe"><div id="quiz-stolpe"></div></div><div id="quiz-tekst"></div></div>' +
@@ -398,8 +386,6 @@
       }
       oppdater();
       koblePlanBokser($('#dagens'), oppdater);
-      oppdaterNedtelling();
-      if (!tikker) tikker = setInterval(oppdaterNedtelling, 1000);
     });
   }
 
@@ -407,7 +393,7 @@
     document.title = 'Øvingsplan – TTK4155';
     return hent('content/ovingsplan.json', true).then(function (plan) {
       var ferdig = lager.hent(N_PLAN, {}), dato = iDag();
-      var html = '<h1 class="side-tittel">Øvingsplan 29.11–05.12</h1><p class="ingress">' + esc(plan.beskrivelse || '') + '</p>' +
+      var html = '<h1 class="side-tittel">Øvingsplan 30.11–04.12</h1><p class="ingress">' + esc(plan.beskrivelse || '') + '</p>' +
         '<div class="kort"><div class="stolpe"><div id="plan-stolpe"></div></div><div id="plan-tekst"></div></div>';
       plan.dager.forEach(function (d) {
         html += '<section class="kort dag' + (d.dato === dato ? ' idag' : '') + '"><h2>' + esc(d.navn) +
