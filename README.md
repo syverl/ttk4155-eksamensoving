@@ -2,7 +2,7 @@
 
 Studiemateriell for eksamen i **TTK4155 Industrielle og innebygde datasystemers konstruksjon («Byggern»)** ved NTNU, høsten 2026.
 
-**Nettside:** https://syverl.github.io/ttk4155-eksamen/ (GitHub Pages, serveres fra `docs/`)
+**Nettside:** https://syverl.github.io/ttk4155-eksamensoving/ (GitHub Pages, serveres fra `docs/`)
 
 ## Innhold
 
