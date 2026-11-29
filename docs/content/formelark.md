@@ -10,6 +10,9 @@
 | Tikk | t = N / f_clk. Pulsbredde = antall tikk · t |
 | Valg av N | minste N som gir (OCR + 1) ≤ 256 (8-bit) eller ≤ 65 536 (16-bit) |
 | Prescalere | T0/T1: 1, 8, 64, 256, 1024. T2: også 32 og 128. T3: også 16 og 32 |
+| CS-bit | 001 = /1, 010 = /8. T3: 110 = /16, 111 = /32. T2: 101 = /128. T1: 111 = ekstern T1-pinne, stigende flanke |
+| 16-bit register | skriv høy byte først, les lav byte først (felles TEMP-register). Atomisk mot ISR |
+| Prioritet | lavere vektoradresse = høyere prioritet. RESET, så INT0, INT1, INT2 … |
 | Avbruddsregistre | T0/T1/T2: TIMSK/TIFR. **T3: ETIMSK/ETIFR**. Flagg nullstilles ved å skrive 1 |
 | Input capture | ICP1 = PE0, ICP3 = PD3. ICESn = 1 betyr stigende flanke, ICNCn = støyfilter. Differanse med unsigned |
 
@@ -48,6 +51,9 @@
 | Bit-tid | SYNC 1 + PROP 1–8 + PS1 1–8 + PS2 TQ = 8–25 TQ. Samplepunkt på slutten av PS1. SJW ≤ min(4, PS1) |
 | Fysisk | CAN_H/CAN_L, 120 Ω i begge ender. 1 Mbit/s @ 40 m, 40 kbit/s @ 1 km |
 | Eksempel | 1 Mbit/s / (108 + 3) ≈ 9009 meldinger/s |
+| MCP2515 | TQ = 2·(BRP+1)/F_OSC. PROP, PS1 og PS2 = (verdi + 1)·TQ. Instr.: RESET C0, READ 03, WRITE 02, BIT MODIFY 05, RTS 81/82/84, READ STATUS A0 |
+| ATSAM CAN_BR | t_CSC = (BRP+1)/MCK. Segment = t_CSC·(verdi + 1). BRP ≥ 1 |
+| Forplantning | t_prop = 2·(t_bus + t_drv + t_cmp) må få plass i PROP_SEG |
 
 ## Serielle busser
 
@@ -57,6 +63,8 @@
 | SPI-modi | 0: CPOL 0, CPHA 0, sample stigende. 1: CPOL 0, CPHA 1, sample fallende. 2: CPOL 1, CPHA 0, sample fallende. 3: CPOL 1, CPHA 1, sample stigende |
 | I2C | SDA + SCL + pull-up, open drain, multi-master. 100 k / 400 k / 1 M / 3,4 M. START: SDA↓ mens SCL høy. STOP: SDA↑ mens SCL høy. 7-bit adr + R/W (0 = skriv), ACK = lav i 9. klokke |
 | UART | asynkron, f.eks. 9600 8N1, LSB først, startbit = 0 |
+| UBRR (AVR) | UBRR = f_osc/(16·BAUD) − 1 (U2X = 1: 8 i stedet for 16). 4,9152 MHz og 9600 gir 31 |
+| SPI SCK (AVR) | f_osc/4 som standard, /2 med SPI2X. SS må være utgang i master-modus |
 | RS-232 | ubalansert, ±3–15 V, ≤ 25 m |
 | RS-485 | differensiell, ≥ 1,5 V ut / ±200 mV inn, 32 UL, CM −7..+12 V, 120 Ω i begge ender, lengde·rate < 10⁷ |
 | USB | 1,5 / 12 / 480 Mbit/s, maks 127 enheter, host starter alt (token), NRZI |
