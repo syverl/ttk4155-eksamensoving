@@ -45,6 +45,19 @@ Alt innhold på denne siden er mine egne oppsummeringer. **Originalfilene ligger
 | `Exam_2022` + `Exam2022 Suggested Solution` | alle, eksamensanalyse |
 | `Exam 2021` + `Exam 2021 Suggested Solution` | alle, eksamensanalyse |
 | `Previous exams / ReadMe` (side) | 00 |
+| `Microcontroller ATmega162.pdf` (s. 1–4, 14, 18, 26–32, 57, 85, 102, 109, 130–132, 149–191) | 02–06, formelark |
+| `Atmel-11057-…SAM3X-SAM3A_Datasheet.pdf` (s. 1–2, 38–39, kap. 40 CAN) | 02, 05, 07 |
+| `CAN controller MCP2515.pdf`, `CAN transceiver MCP2551.pdf`, `AN228 A CAN physical layer discussion.pdf`, `AN713CAN_Basics.pdf` | 07, formelark |
+| `ADC MAX156CNG+(1).pdf`, `OpAmp MCP602.pdf`, `photodiode_PD202B.pdf` | 05 |
+| `RS232 Tranceiver MAX233(1).pdf` | 01, 06 |
+| `SRAM IDT_7164SL.pdf`, `Latch_sn74als573c.pdf`, `sram_test.c`, `sram_test_cr.c` | 03 |
+| AVR042 (to versjoner), `Voltage Regulator MC7805.pdf` | 01 |
+| `Low Power Techniques for Atmel SMART ARM.pdf`, `Atmel-ICE Userguide.pdf` | 02 |
+| `A3959-Datasheet.pdf`, `arduino_due_shield.pdf`, `encoder_re30e.pdf`, `Transistor MPSA56.pdf` | 08 |
+| `oled_controller_SSD1309.pdf`, `oled_mcot128064h1v-wm_w_init_example.pdf`, `mcp2515.h`, `fonts.h`, `lab-schedule.png` | 09 |
+| `BLE BT840F.pdf`, `microcontroller nRF52840.pdf` (oversikt) | 10 |
+| Lab-nettsiden (ttk4155.github.io/docs): utstyrsliste, motorskjold v26, IO-kort | 05, 08, 09 |
+| Eksamenskopiene i Filer (`TTK4155_Exam_Dec25.pdf` m.fl.) | samme filer som i modulen, allerede brukt |
 
 ## Ikke lest eller bare delvis lest
 
@@ -59,10 +72,9 @@ Alt innhold på denne siden er mine egne oppsummeringer. **Originalfilene ligger
 | `USB_Nutshell.pdf` | delvis | s. 6–30 er ikke lest (leselista sier at mer enn s. 18 er valgfritt) |
 | `Linear_Reg.pdf`, `Switching_Reg.pdf` | delvis | bare sidene leselista prioriterer |
 | `RS485_Design_Guide_TI.pdf` | nesten helt | |
-| Datablader i Filer: ATmega162, ATSAM3X8E (1400 s.), MCP2515, MCP2551, MAX156, MAX233, SSD1309, OLED-modul, A3959, IDT7164, 74ALS573, 74HC00, MCP602, PD202B, TSHA5200, MPSA56, MC7805, RE30E, TXB0108, nRF52840, BT840F, AT90USB1287, Arduino Due-skjema og pinout, skjold-skjema | ikke lest | for omfattende. Datablader gis i Inspera, og jeg har bare brukt det som er sitert i forelesninger, LF og labmanual |
-| Appnotater: AN228, AN713, AVR042, «Atmel AVR hardware design considerations», «Low Power Techniques for Atmel SMART ARM», Atmel-ICE Userguide | ikke lest | ikke prioritert i leselista |
-| Kodefiler og binærfiler: `sram_test.c`, `sram_test_cr.c`, `mcp2515.h`, `fonts.h`, `TouchToPWM.hex`, `arm-eabi-*` | ikke lest | verktøy |
-| Ekstra eksamenskopier i Filer (`TTK4155_Exam_Dec25.pdf`, `…Dec2025_Solution_comments.pdf`, `…2023 Autumn…incl_attachements.pdf`, `TTK4155_Exam_2022_2.pdf`, `TTK4155_Exam_Dec_2024.pdf`, `…exam2021-suggested-solution.pdf`, `…suggested_solution-2022_comment.pdf`, `…suggested-solution-autumn2023.pdf`) | ikke åpnet | trolig de samme som i modulen. ⚠️ Usikker: ikke kontrollert, og de kan inneholde ekstra kommentarer |
-| Lab Exam Schedule, Lab Schedule, Lab Groups, `ttk4155-lab-map.png` | ikke lest | administrativt |
-| Kit List, Motor Shield-dokument, User IO-board-håndbok (lab-nettsiden) | ikke lest | bare labmanualen er lest |
+| `Microcontroller ATmega162.pdf` (ca. 300 s.), `Atmel-11057-…SAM3X-SAM3A_Datasheet.pdf` (1459 s.), `microcontroller nRF52840.pdf` (551 s.) | målrettet | bare sidene som er sitert i kapitlene (oversikt, minne, avbrudd, timere, SPI, USART, PID-tabell). Resten er referansestoff |
+| `TXB0108`, `74HC00`, `AT90USB1287`, `TSHA5200` | bare forside/oversikt | lite eksamensrelevant. ⚠️ Usikker: rollen til AT90USB1287 i labben står ikke i kildene |
+| Arduino Due-skjema og pinout-tegning | ikke lest i detalj | tegninger. Pinnene i kap. 08 er hentet fra skjold-dokumentasjonen |
+| `TouchToPWM.hex`, `arm-eabi-*` | ikke lest | binærfiler og verktøykjede, ikke lesestoff |
+| Lab Exam Schedule, Lab Groups, `ttk4155-lab-map.png` | ikke brukt | administrativt og inneholder navn |
 | Catsoulis, *Designing Embedded Hardware* | ikke tilgjengelig | ligger ikke i Canvas |
