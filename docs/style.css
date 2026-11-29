@@ -164,7 +164,6 @@ main:focus { outline: none; }
 /* Kort og forside */
 .kort { background: var(--flate); border: 1px solid var(--linje); border-radius: .6rem; padding: 1rem 1.2rem; box-shadow: var(--skygge); }
 .rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
-.nedtelling { font-size: clamp(1.4rem, 2.4vw, 2rem); white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .etikett { color: var(--dempet); font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
 .stolpe { height: .6rem; background: var(--flate-2); border-radius: 1rem; overflow: hidden; margin: .5rem 0 .3rem; }
 .stolpe > div { height: 100%; background: var(--aksent); border-radius: 1rem; transition: width .3s; }
@@ -231,7 +230,6 @@ mark { background: var(--adv-myk); color: inherit; padding: 0 .1em; border-radiu
   .sidemeny .mobilmeny { display: block !important; }
   main { padding: 1.1rem 1rem 3rem; }
   .artikkel { font-size: 1rem; }
-  .nedtelling { font-size: 1.35rem; }
 }
 .sidemeny .mobilmeny { display: none; }
 @media (max-width: 430px) {
