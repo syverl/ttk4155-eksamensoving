@@ -2,9 +2,9 @@
 
 > Dette er mine egne oppsummeringer for eksamensøving i TTK4155 høsten 2026. Det er ikke offisielt NTNU-materiale. Henvisninger som «L6 lysbilde 10» peker til forelesningsfilene i Canvas (f.eks. `Lecture_6_Sep23.pdf`). «LL2» betyr `TTK4155 Lab Lecture 2.pdf`. «Labmanual» er versjon 6.1.5 (lenket fra Canvas via ttk4155.github.io).
 
-## Eksamen 5. desember 2026
+## Eksamensformat
 
-- **Form**: Digital skoleeksamen i Inspera med Safe Exam Browser, **lørdag 5. desember 2026 kl. 09:00–13:00** (kilde: `Lecture_1_Aug19.pdf` lysbilde 4, `Lecture_14_Nov20.pdf` lysbilde 16).
+- **Form**: Digital skoleeksamen i Inspera med Safe Exam Browser, **4 timer** (kilde: `Lecture_1_Aug19.pdf` lysbilde 4, `Lecture_14_Nov20.pdf` lysbilde 16).
 - **Hjelpemidler**: Ingen trykte eller håndskrevne hjelpemidler. Relevante datablader og dokumenter ligger digitalt i Inspera. En godkjent enkel kalkulator er tillatt (L14 lysbilde 16, siden «ReadMe» i modulen Previous exams). Eksamen 2024 og 2025 kalte dette «Option C» (forsiden av `Exam_2025` og `Exam_2024`).
 - **Oppbygging**: Faglærer skriver at fjorårets eksamen (2025) er representativ for årets (L14 lysbilde 16). Den har to deler:
   - Faste svarformater: flervalg, nedtrekkslister, merking av figurer (dra og slipp), matriser og tallfelt.
