@@ -1,6 +1,6 @@
 # 04 Avbrudd, timere, PWM og scheduling
 
-**Kilder:** `Lecture_5_Sep11.pdf` (lysbilde 9–15), `Lecture_6_Sep23.pdf` (lysbilde 3–10), `TTK4155 Lab Lecture 2.pdf` (klokke til ADC, kort om T/C), `TTK4155 Lab Lecture 4.pdf` (PWM og servo), labmanual 2.2.5 (s. 19–21), eksamen 2021–2025 med LF (se tabellene). Timerdetaljer er sjekket mot oppgavetekst og LF. Selve ATmega162-databladet har jeg ikke lest (se [kilder](#/side/kilder)).
+**Kilder:** `Lecture_5_Sep11.pdf` (lysbilde 9–15), `Lecture_6_Sep23.pdf` (lysbilde 3–10), `TTK4155 Lab Lecture 2.pdf` (klokke til ADC, kort om T/C), `TTK4155 Lab Lecture 4.pdf` (PWM og servo), labmanual 2.2.5 (s. 19–21), eksamen 2021–2025 med LF (se tabellene), `Microcontroller ATmega162.pdf` (s. 14, 57, 85, 102, 109, 130–132, 149–156).
 
 > Dette er det viktigste kapittelet. Timer + ISR + hovedløkke har vært med i designcasen hvert år 2021–2025.
 
@@ -12,7 +12,7 @@ Labmanual s. 19–20, L5 lysbilde 10:
 - **Avbrudd** (interrupt): Maskinvaren avbryter programmet, lagrer tilstanden og hopper via vektortabellen til en **ISR**. Etterpå fortsetter programmet der det slapp. Fordelene er rask respons, effektiv håndtering av asynkrone hendelser, energisparing og prioritering (L5 lysbilde 10).
 - **Vektoriserte avbrudd**: Avbruddskilden oppgir identiteten sin, og adressen hentes fra tabellen. **Pollede avbrudd**: CPU-en må finne kilden selv. Også vektoriserte avbrudd har latens, fordi tilstand må lagres (2022 Q6: «zero latency» er usant).
 - På AVR er andre avbrudd sperret mens en ISR kjører, og `sei()`/`cli()` slår avbrudd globalt på og av. På SAM brukes `__enable_irq()`/`__disable_irq()` (labmanual s. 20).
-- ⚠️ Usikker: AVR prioriterer etter vektorposisjon, med lavest adresse først og RESET øverst. Om eksterne avbrudd har høyest prioritet, kommer an på om RESET regnes som avbrudd. LF 2022 sier at dette «kan argumenteres begge veier».
+- **Prioritet**: Jo lavere vektoradresse, desto høyere prioritet. RESET har høyest prioritet, og deretter kommer INT0 (ATmega162-databladet s. 14). LF 2022 sier at utsagnet «eksterne avbrudd har høyest prioritet» kan argumenteres begge veier, fordi det kommer an på om RESET regnes som et avbrudd.
 
 **ISR-designregler** (L5 lysbilde 11 «ISR code should be fast!», LF 2023–2025):
 
@@ -33,7 +33,49 @@ L5 lysbilde 9 og 12–14, oppgavetekst 2021 (figur 1-tekst), LF 2021–2025:
 | T/C1 | 16 bit | 1, 8, 64, 256, 1024 + ekstern klokke på T1-pinnen | OC1A/OC1B, input capture ICP1 (PE0), ICR1. Avbrudd i TIMSK/TIFR |
 | T/C3 | 16 bit | 1, 8, 16, 32, 64, 256, 1024. Ingen ekstern klokke | OC3A/OC3B, ICP3 (PD3). Avbrudd i **ETIMSK/ETIFR** |
 
-⚠️ Usikker: Prescalerlistene er hentet fra oppgaveteksten i 2021 (T1/T3), nedtrekkslistene i 2024 og LF 2022 (T2 med 128). Sjekk mot databladet i Inspera.
+Prescalerlistene er bekreftet i ATmega162-databladet (tabell 51, 57, 58 og 64, s. 102, 132 og 151). Merk at T0 også kan klokkes eksternt fra T0-pinnen (PB0).
+
+**Clock Select-bitene (CSn2:0)**:
+
+| CS2:0 | T0 og T1 | T2 (fra clk_T2S) | T3 |
+| --- | --- | --- | --- |
+| 000 | stoppet | stoppet | stoppet |
+| 001 | /1 | /1 | /1 |
+| 010 | /8 | /8 | /8 |
+| 011 | /64 | /32 | /64 |
+| 100 | /256 | /64 | /256 |
+| 101 | /1024 | /128 | /1024 |
+| 110 | ekstern pinne, fallende flanke | /256 | **/16** |
+| 111 | ekstern pinne, stigende flanke | /1024 | **/32** |
+
+**Vektortabell** (utdrag fra tabell 24, s. 57). Rekkefølgen er også prioriteten:
+
+| Nr. | Adresse | Kilde | Nr. | Adresse | Kilde |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0x000 | RESET | 13 | 0x018 | TIMER1 CAPT |
+| 2 | 0x002 | INT0 | 14 | 0x01A | TIMER1 COMPA |
+| 3 | 0x004 | INT1 | 16 | 0x01E | TIMER1 OVF |
+| 4 | 0x006 | INT2 | 17 | 0x020 | TIMER0 COMP |
+| 7 | 0x00C | TIMER3 CAPT | 18 | 0x022 | TIMER0 OVF |
+| 8 | 0x00E | TIMER3 COMPA | 19 | 0x024 | SPI, STC |
+| 10 | 0x012 | TIMER3 OVF | 20 | 0x026 | USART0, RXC |
+| 11 | 0x014 | TIMER2 COMP | 27 | 0x034 | ANA_COMP |
+
+**Moduser for 16-bit timer** (WGMn3:0, tabell 56, s. 130):
+
+| Modus | WGMn3:0 | Beskrivelse | TOP |
+| --- | --- | --- | --- |
+| 0 | 0000 | Normal | 0xFFFF |
+| 4 | 0100 | CTC | OCRnA |
+| 5 / 6 / 7 | 0101 / 0110 / 0111 | Fast PWM 8 / 9 / 10 bit | 0x00FF / 0x01FF / 0x03FF |
+| 8 / 9 | 1000 / 1001 | Phase and frequency correct | ICRn / OCRnA |
+| 12 | 1100 | CTC | ICRn |
+| 14 | 1110 | Fast PWM | ICRn |
+| 15 | 1111 | Fast PWM | OCRnA |
+
+WGMn1:0 ligger i TCCRnA og WGMn3:2 i TCCRnB. For 8-bit T0/T2 finnes Normal, Phase Correct PWM, CTC og Fast PWM (TOP = 0xFF eller OCR).
+
+**16-bitsregistre** (s. 109): TCNTn, OCRnA/B og ICRn leses og skrives som to byte gjennom ett felles TEMP-register per timer. Ved skriving skrives **høy byte først**, ved lesing leses **lav byte først**. C-kompilatoren gjør dette riktig, men hvis en ISR bruker de samme registrene mellom de to bytene, blir verdien feil. Derfor gjelder regelen om atomisk tilgang også her.
 
 **Moduser** (L5 lysbilde 14, oppgavetekst 2021):
 
@@ -63,7 +105,7 @@ $$
 | 2024 Q10 (12 p) | 2,62144 MHz, 10 Hz, T0 normal + TOV | N = 2 621 440/(256·10) = 1024. `TCCR0 = (1<<CS02)\|(1<<CS00)`, `TIMSK \|= (1<<TOIE0)`, `volatile uint8_t control_flag`, ISR setter flagget, main kaller `controlLight()`. Samme eksempel står i L5 lysbilde 15 |
 | 2023 Q12 (6 p) | 6,5536 MHz, N = 256, 50 Hz, T1 CTC | OCR1A = 6 553 600/(256·50) − 1 = 511 |
 | 2023 Q13 (10 p) | 4,194304 MHz, oppdater display 1 Hz, TOV1 | N = 64: 4 194 304/(64·65 536) = 1 Hz. Kall `updateDisplay()` i main via flagg, ikke i ISR |
-| 2022 Q13 (5 p) | T2 asynkron 32 768 Hz, normal, toggle OC2 1 Hz | `TCCR2 = 0b00010101` (COM20 = 1 toggle, CS22:0 = 101 → /128). 32 768/(128·256) = 1 Hz overflow. ⚠️ Usikker: valg fra nedtrekkslisten, regnet ut av meg |
+| 2022 Q13 (5 p) | T2 asynkron 32 768 Hz, normal, toggle OC2 1 Hz | `TCCR2 = 0b00010101`. Bitrekkefølgen er FOC2 WGM20 COM21 COM20 WGM21 CS22 CS21 CS20 (s. 149), så verdien gir COM20 = 1 (toggle) og CS22:0 = 101 → /128 (tabell 64). 32 768/(128·256) = 1 Hz overflow |
 | 2021 P1b | 4,194304 MHz, N = 8, 8-bit fast PWM-DAC, sagtann 1 s | 524 288/256 = 2048 Hz TOV. 256 trinn/s → `OCR1B++` hver 8. TOV |
 | L6 lysbilde 10 | 8 MHz, grunntakt 100 Hz | N = 64, OCR1A = 1249, oppgaver på 50 Hz og 10 Hz via tellere |
 
@@ -113,6 +155,12 @@ int main(void)
 }
 ```
 
+## Eksterne avbrudd og analog komparator
+
+Databladet s. 85 (tabell 43 og 44): ISCn1:0 velger når INT0/INT1 utløser. 00 betyr lavt nivå, 01 enhver endring, 10 fallende flanke og 11 stigende flanke. INT2 kan bare være flanketrigget (ISC2). Etter at ISC2 er endret, bør flagget nullstilles før avbruddet slås på igjen.
+
+Den analoge komparatoren kan bruke den interne båndgapreferansen (ACBG i ACSR). Referansen trenger litt tid på å starte før komparatorutgangen kan brukes (s. 52). Det er relevant for LMT01-oppgaven (2023 Q15).
+
 ## Sanntid og enkel scheduling
 
 Uten operativsystem lager man en enkel «scheduler» med en timer som gir en fast grunntakt. Hver oppgave kjøres hvert n-te tikk (labmanual s. 20: «lightweight version of the traditional OS task scheduler», L6 lysbilde 10). LL2 anbefaler også å bruke timere som hendelsesplanlegger (les ADC, oppdater OLED, send meldinger), og avbrudd framfor polling.
@@ -153,13 +201,13 @@ LL4, labmanual s. 45, eksamen 2025 Q1, 2021 P1a:
 - **8-bit DAC med T1** (2021 P1a): fast PWM 8-bit (TOP = 0x00FF) på OC1B. Da er V = OCR1B/TOP·5 V.
 - **Servo**: Posisjonen gis av **pulsbredden** (0,9–2,1 ms, 1,5 ms = midt, periode 20 ms / 50 Hz), ikke av duty cycle (LL4, labmanual s. 45, LF 2025 Q1). Mer i [kapittel 08](#/kapittel/08-motorstyring-pid).
 - **Fast PWM med variabel TOP** (2022 Q17, 2021 P2d): modus 15, TOP = OCR1A gir frekvensen, og OCR1B gir pulsbredden. Ved 12,8 MHz og N = 8 er tikket 0,625 µs. OCR1A = 31 999 gir 50 Hz, og OCR1B = 2399 gir 1,5 ms. Ved 8 MHz og N = 8 er tikket 1 µs, så OCR1A = 19 999 og 1500 µs gir OCR1B = 1500 (LF 2021).
-- **Lys-PWM** (2024 Q12): Timer3 i 10-bit fast PWM (TOP 0x3FF) gir 40 Hz med N = 64 (2 621 440/(64·1024) = 40). Utgangen er OC3A. ⚠️ Usikker: OC3A er PD4 etter pinnelisten i LL2. 2024-alternativene inneholdt både `DDRD |= (1<<DDD4)` og `DDRB |= (1<<DDB4)`.
+- **Lys-PWM** (2024 Q12): Timer3 i 10-bit fast PWM (TOP 0x3FF) gir 40 Hz med N = 64 (2 621 440/(64·1024) = 40). Utgangen er OC3A, som er **PD4** (pinnelisten i databladet s. 2), altså `DDRD |= (1<<DDD4)`. Distraktoren `DDRB |= (1<<DDB4)` er PB4, som er OC3B.
 
 ## Input capture og pulsmåling
 
 Dette tas med i designcasen hvert år: 2025 MAX6666, 2024 TSL235, 2023 strømningsmåler/LMT01, 2022 servo-tilbakemelding og 2021 LiDAR.
 
-Ved en flanke på ICPn kopierer maskinvaren TCNTn til **ICRn** og setter ICFn (avbrudd `TIMERn_CAPT_vect`). **ICESn** velger flanke (1 = stigende), og **ICNCn** slår på støyfilteret (oppgavetekst 2021, figur 1). Ved å bytte ICES i ISR-en kan du måle både høy- og lavtid. Differansen mellom to fangster regnes med **unsigned** aritmetikk, som automatisk tåler én overflyt.
+Ved en flanke på ICPn kopierer maskinvaren TCNTn til **ICRn** og setter ICFn (avbrudd `TIMERn_CAPT_vect`). **ICESn** velger flanke (1 = stigende, 0 = fallende), og **ICNCn** slår på støyfilteret. Filteret krever fire like sampler på rad og forsinker fangsten med fire klokkesykluser (databladet s. 131). ICP1 er PE0 og ICP3 er PD3. Ved å bytte ICES i ISR-en kan du måle både høy- og lavtid. Differansen mellom to fangster regnes med **unsigned** aritmetikk, som automatisk tåler én overflyt.
 
 **Oppløsningskrav** (2025 Q12): Høyperioden er nominelt 10 ms og skal måles med 11 bit (2048 trinn). Det gir t_tikk = 10 ms/2048 ≈ 4,88 µs, så N = 6,5536 MHz · 4,88 µs = **32**. Det er en gyldig prescaler for Timer3.
 
@@ -220,11 +268,11 @@ int16_t MAX6666_Read(void)              /* °C * 100, f.eks. -2456 = -24,56 °C 
 }
 ```
 
-⚠️ Usikker: At `CS32:0 = 111` gir /32 for Timer3, har jeg fra LF 2025, som setter alle tre bitene og skriver «prescaler = 32». Sjekk tabellen i databladet.
+`CS32:0 = 111` gir /32 for Timer3 (tabell 58 i databladet). Timer3 har også /16 (110), noe T1 ikke har.
 
 **Andre måter å måle på**:
 
-- **Frekvens ved telling** (2024 Q11): La sensoren klokke Timer1 via T1-pinnen (ekstern klokke, CS12:0 = 111 for stigende flanke). I 10 Hz-ISR-en leses TCNT1, og telleren nullstilles. Frekvensen er antall·10 Hz. ⚠️ Usikker: Valgene er mine fra nedtrekkslisten. Spørsmålet om «instantan måling» peker på input capture på en 16-bit timer.
+- **Frekvens ved telling** (2024 Q11): La sensoren klokke Timer1 via T1-pinnen (ekstern klokke, CS12:0 = 111 for stigende flanke). I 10 Hz-ISR-en leses TCNT1, og telleren nullstilles. Frekvensen er antall·10 Hz. At CS12:0 = 111 gir ekstern klokke på stigende flanke, står i tabell 57. ⚠️ Usikker: Hvilke alternativer LF krysset av, vises ikke som tekst. Spørsmålet om «instantan måling» peker på input capture på en 16-bit timer.
 - **Telle pulser med ICP** (2023 Q14): `flowCounter++` i CAPT-ISR-en. TOV1 hvert sekund kopierer og nullstiller telleren. Q = f/6,6 l/min, og forbruket øker med Q/60 liter per sekund. Flyttallsberegningen gjøres i main.
 - **Analog komparator** (2023 Q15, LMT01): AIN1 mot intern båndgap på 1,1 V (`ACBG`), avbrudd på stigende flanke (`ACIS1:0 = 11`). Compare A på Timer1 104 ms etter TOV avslutter målingen: OCR1A = 6815 ved 65,536 tikk/ms. Temperaturen er T = PC·0,0625 − 50 °C. Shuntmotstanden velges mellom 8,8 kΩ (1,1 V/125 µA) og 24 kΩ ((5 − 2) V/125 µA), og LF valgte 12 kΩ.
 - **LiDAR** (2021 P1c): Pulsbredden er 10 µs/cm. Med 8 MHz/8 er ett tikk 1 µs, så avstanden er tikk/10 cm. Gyldig område er 5 cm–40 m. Timer3 med ICP3 og bytte av flanke.
