@@ -1,6 +1,6 @@
 # ttk4155-eksamen
 
-Studiemateriell for eksamen i **TTK4155 Industrielle og innebygde datasystemers konstruksjon («Byggern»)** ved NTNU, høsten 2026. Eksamen er lørdag 5. desember 2026 kl. 09:00–13:00.
+Studiemateriell for eksamen i **TTK4155 Industrielle og innebygde datasystemers konstruksjon («Byggern»)** ved NTNU, høsten 2026.
 
 **Nettside:** https://syverl.github.io/ttk4155-eksamen/ (GitHub Pages, serveres fra `docs/`)
 
