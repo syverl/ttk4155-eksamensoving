@@ -1,36 +1,30 @@
 {
-"beskrivelse": "Tunge og hyppige eksamenstemaer kommer først. Hver blokk har teori og eksamensoppgaver om samme tema. To hele sett løses på tid (2024 den 02.12 og 2025 den 04.12) med bare datablad og kalkulator. Prøv alltid selv før du ser i løsningsforslaget.",
+"beskrivelse": "Fem dager fra mandag 30.11. De tunge og hyppige eksamenstemaene kommer først. Hver blokk har teori og eksamensoppgaver om samme tema. Ta kapitteltesten nederst i kapittelet når du har lest det. To hele sett løses på tid, 2024 onsdag 02.12 og 2025 fredag 04.12, med bare datablad og kalkulator. Prøv alltid selv før du ser i løsningsforslaget.",
 "dager": [
-{"dato": "2026-11-29", "navn": "Søndag 29.11", "blokker": [
-  {"id": "d1-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 04: timere og avbrudd (formler, CTC, flaggmønster). Løs timeroppgavene.", "kapitler": ["04-avbrudd-timere-pwm"], "oppgaver": ["2023-Q12", "2025-Q10", "2024-Q10"]}
-]},
 {"dato": "2026-11-30", "navn": "Mandag 30.11", "blokker": [
-  {"id": "d2-form", "del": "Formiddag", "tid": "09–12", "tekst": "Kap. 03: minnekart, XMEM og adressedekoding. Løs alle minnekartoppgavene.", "kapitler": ["03-minne-og-adressedekoding"], "oppgaver": ["2025-Q2", "2024-Q1", "2023-Q3", "2022-Q5", "2021-P2b"]},
-  {"id": "d2-etter", "del": "Ettermiddag", "tid": "13–17", "tekst": "Kap. 07: CAN (ramme, arbitrering, stuffing, feil, bit timing). Løs CAN-oppgavene.", "kapitler": ["07-can"], "oppgaver": ["2025-Q8", "2025-Q9", "2024-Q7", "2024-Q8", "2023-Q10", "2023-Q11", "2022-Q14", "2022-Q15", "2022-Q16"]},
-  {"id": "d2-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 09: labsystemet. Øv på blokkdiagrammene for node 1 og 2.", "kapitler": ["09-labsystemet"], "oppgaver": ["2025-Q4", "2025-Q5", "2024-Q3", "2024-Q4", "2023-Q6", "2023-Q7", "2022-Q10", "2022-Q11"]}
+  {"id": "p2-d1-form", "del": "Formiddag", "tid": "09–12", "tekst": "Kap. 04: timere og avbrudd (formler, CTC, flaggmønster). Løs timeroppgavene og ta kapitteltesten.", "kapitler": ["04-avbrudd-timere-pwm"], "oppgaver": ["2023-Q12", "2025-Q10", "2024-Q10"]},
+  {"id": "p2-d1-etter", "del": "Ettermiddag", "tid": "13–17", "tekst": "Kap. 07: CAN (ramme, arbitrering, stuffing, feil, bit timing). Løs CAN-oppgavene og ta kapitteltesten.", "kapitler": ["07-can"], "oppgaver": ["2025-Q8", "2025-Q9", "2024-Q7", "2024-Q8", "2023-Q10", "2023-Q11", "2022-Q14", "2022-Q15", "2022-Q16"]},
+  {"id": "p2-d1-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 03: minnekart, XMEM og adressedekoding. Løs alle minnekartoppgavene.", "kapitler": ["03-minne-og-adressedekoding"], "oppgaver": ["2025-Q2", "2024-Q1", "2023-Q3", "2022-Q5", "2021-P2b"]}
 ]},
 {"dato": "2026-12-01", "navn": "Tirsdag 01.12", "blokker": [
-  {"id": "d3-form", "del": "Formiddag", "tid": "09–12", "tekst": "Kap. 06 (SPI): modi og bølgeformer. Skriv deretter MCP3004-driveren selv.", "kapitler": ["06-serielle-busser", "05-adc-dac-analog"], "oppgaver": ["2022-Q12", "2023-Q8", "2024-Q5", "2025-Q6", "2025-Q7", "2025-Q11"]},
-  {"id": "d3-etter", "del": "Ettermiddag", "tid": "13–17", "tekst": "Kap. 04 (input capture og pulsmåling). Skriv driverne uten å se i LF.", "kapitler": ["04-avbrudd-timere-pwm"], "oppgaver": ["2023-Q13", "2023-Q14", "2021-P1c", "2025-Q12"]},
-  {"id": "d3-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 01: elektronikk og regulatorer (buck/boost, LDO).", "kapitler": ["01-elektronikk-og-strom"], "oppgaver": ["2023-Q4", "2023-Q5", "2022-Q7", "2022-Q8", "2022-Q9", "2025-Q3"]}
+  {"id": "p2-d2-form", "del": "Formiddag", "tid": "09–12", "tekst": "Kap. 06 (SPI): modi og bølgeformer. Skriv deretter MCP3004-driveren selv.", "kapitler": ["06-serielle-busser", "05-adc-dac-analog"], "oppgaver": ["2022-Q12", "2023-Q8", "2024-Q5", "2025-Q6", "2025-Q7", "2025-Q11"]},
+  {"id": "p2-d2-etter", "del": "Ettermiddag", "tid": "13–17", "tekst": "Kap. 04 (input capture og pulsmåling). Skriv driverne uten å se i LF.", "kapitler": ["04-avbrudd-timere-pwm"], "oppgaver": ["2023-Q13", "2023-Q14", "2021-P1c", "2025-Q12"]},
+  {"id": "p2-d2-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 09: labsystemet. Øv på blokkdiagrammene for node 1 og 2, og ta kapitteltesten.", "kapitler": ["09-labsystemet"], "oppgaver": ["2025-Q4", "2025-Q5", "2024-Q3", "2024-Q4", "2023-Q6", "2023-Q7", "2022-Q10", "2022-Q11"]}
 ]},
 {"dato": "2026-12-02", "navn": "Onsdag 02.12", "blokker": [
-  {"id": "d4-form", "del": "Formiddag", "tid": "09–13", "tekst": "HELT SETT: eksamen 2024 på tid (4 t, bare datablad og kalkulator).", "kapitler": [], "oppgaver": ["2024-Q1", "2024-Q5", "2024-Q7", "2024-Q10", "2024-Q11", "2024-Q12"]},
-  {"id": "d4-etter", "del": "Ettermiddag", "tid": "14–17", "tekst": "Rett 2024 med LF og noter svake punkter. Kap. 08 (PID) med Code 3 på nytt.", "kapitler": ["08-motorstyring-pid"], "oppgaver": ["2024-Q12"]},
-  {"id": "d4-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 08: motorstyring, servo og PI i kode.", "kapitler": ["08-motorstyring-pid"], "oppgaver": ["2022-Q17", "2022-Q18", "2021-P2d"]}
+  {"id": "p2-d3-form", "del": "Formiddag", "tid": "09–13", "tekst": "HELT SETT: eksamen 2024 på tid (4 t, bare datablad og kalkulator).", "kapitler": [], "oppgaver": ["2024-Q1", "2024-Q5", "2024-Q7", "2024-Q10", "2024-Q11", "2024-Q12"]},
+  {"id": "p2-d3-etter", "del": "Ettermiddag", "tid": "14–17", "tekst": "Rett 2024 med LF og noter svake punkter. Kap. 08: PID, servo og PI i kode.", "kapitler": ["08-motorstyring-pid"], "oppgaver": ["2024-Q12", "2022-Q17", "2022-Q18", "2021-P2d"]},
+  {"id": "p2-d3-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 01: elektronikk og regulatorer (buck/boost, LDO). Ta kapitteltesten.", "kapitler": ["01-elektronikk-og-strom"], "oppgaver": ["2023-Q4", "2023-Q5", "2022-Q7", "2022-Q8", "2022-Q9", "2025-Q3"]}
 ]},
 {"dato": "2026-12-03", "navn": "Torsdag 03.12", "blokker": [
-  {"id": "d5-form", "del": "Formiddag", "tid": "09–12", "tekst": "Kap. 06 (I2C, UART, RS-485, USB) og kap. 02 (MCU-begreper, C).", "kapitler": ["06-serielle-busser", "02-mikrokontroller-og-c"], "oppgaver": ["2024-Q6", "2023-Q9", "2023-Q1", "2023-Q2", "2022-Q1", "2022-Q2", "2022-Q3", "2022-Q4", "2022-Q6"]},
-  {"id": "d5-etter", "del": "Ettermiddag", "tid": "13–17", "tekst": "Kap. 05: ADC, DAC og analoge grensesnitt.", "kapitler": ["05-adc-dac-analog"], "oppgaver": ["2025-Q1", "2024-Q9", "2023-Q15", "2021-P1a", "2021-P1b"]},
-  {"id": "d5-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 10: Ethernet, trådløst, IoT og industriformater (bare les, lav eksamensvekt) + én timeroppgave.", "kapitler": ["10-nettverk-tradlost-industri"], "oppgaver": ["2022-Q13"]}
+  {"id": "p2-d4-form", "del": "Formiddag", "tid": "09–12", "tekst": "Kap. 06 (I2C, UART, RS-485, USB) og kap. 02 (MCU-begreper, C).", "kapitler": ["06-serielle-busser", "02-mikrokontroller-og-c"], "oppgaver": ["2024-Q6", "2023-Q9", "2023-Q1", "2023-Q2", "2022-Q1", "2022-Q2", "2022-Q3", "2022-Q4", "2022-Q6"]},
+  {"id": "p2-d4-etter", "del": "Ettermiddag", "tid": "13–17", "tekst": "Kap. 05: ADC, DAC og analoge grensesnitt. Ta kapitteltestene for 02, 05 og 06.", "kapitler": ["05-adc-dac-analog"], "oppgaver": ["2025-Q1", "2024-Q9", "2023-Q15", "2021-P1a", "2021-P1b"]},
+  {"id": "p2-d4-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Kap. 10: Ethernet, trådløst, IoT og industriformater (bare les, lav eksamensvekt) + én timeroppgave.", "kapitler": ["10-nettverk-tradlost-industri"], "oppgaver": ["2022-Q13"]}
 ]},
 {"dato": "2026-12-04", "navn": "Fredag 04.12", "blokker": [
-  {"id": "d6-form", "del": "Formiddag", "tid": "09–13", "tekst": "HELT SETT: eksamen 2025 på tid (4 t, bare datablad og kalkulator).", "kapitler": [], "oppgaver": ["2025-Q2", "2025-Q7", "2025-Q9", "2025-Q11", "2025-Q12", "2025-Q13"]},
-  {"id": "d6-etter", "del": "Ettermiddag", "tid": "14–17", "tekst": "Rett 2025 med LF. Repeter svake punkter fra 02.12 og 04.12 (oppgaver merket «usikker» i oppgavebanken). Ikke nytt stoff.", "kapitler": ["04-avbrudd-timere-pwm", "07-can"], "oppgaver": []},
-  {"id": "d6-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Gå gjennom formelarket og «Vanlige feil» i kap. 04 og 07. Legg deg tidlig.", "kapitler": ["04-avbrudd-timere-pwm", "07-can"], "oppgaver": []}
-]},
-{"dato": "2026-12-05", "navn": "Lørdag 05.12 – eksamensdag", "blokker": [
-  {"id": "d7-morgen", "del": "Morgen", "tid": "07:30–08:15", "tekst": "Les formelarket lett. Ingenting nytt. Eksamen kl. 09:00–13:00.", "kapitler": [], "oppgaver": []}
+  {"id": "p2-d5-form", "del": "Formiddag", "tid": "09–13", "tekst": "HELT SETT: eksamen 2025 på tid (4 t, bare datablad og kalkulator).", "kapitler": [], "oppgaver": ["2025-Q2", "2025-Q7", "2025-Q9", "2025-Q11", "2025-Q12", "2025-Q13"]},
+  {"id": "p2-d5-etter", "del": "Ettermiddag", "tid": "14–17", "tekst": "Rett 2025 med LF. Repeter svake punkter fra begge settene (oppgaver merket «usikker» i oppgavebanken) og ta kapitteltestene på nytt der du fikk under 70 %. Ikke nytt stoff.", "kapitler": ["04-avbrudd-timere-pwm", "07-can"], "oppgaver": []},
+  {"id": "p2-d5-kveld", "del": "Kveld", "tid": "19–21", "tekst": "Gå gjennom formelarket og «Vanlige feil» i kap. 04 og 07. Legg deg tidlig.", "kapitler": ["04-avbrudd-timere-pwm", "07-can"], "oppgaver": []}
 ]}
 ]
 }
