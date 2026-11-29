@@ -1,6 +1,6 @@
 # 06 Serielle busser: SPI, I2C, UART/RS-232, RS-422/485, USB
 
-**Kilder:** `Lecture_6_Sep23.pdf` (lysbilde 11–30), `Lecture_7_Sep25.pdf` (lysbilde 2–19), `Lecture_9_Oct16.pdf` (lysbilde 18–31), `Lecture_10_Oct21.pdf` (lysbilde 2–31), `Lecture_11_Oct28.pdf` (lysbilde 3–32), `Lecture_12_Nov06.pdf` (lysbilde 3–18), `TTK4155 Lab Lecture 2.pdf` (SPI og OLED), `I2C_Specification.pdf` (NXP UM10204 rev. 4, s. 4–17), `RS485_Design_Guide_TI.pdf` (s. 1–6), `USB_Nutshell.pdf` (s. 1–5), labmanual 3.1 (RS-232), 3.4 (SPI), 3.5.3 og 3.6.1, Catsoulis kap. 7–11 (via leselista).
+**Kilder:** `Lecture_6_Sep23.pdf` (lysbilde 11–30), `Lecture_7_Sep25.pdf` (lysbilde 2–19), `Lecture_9_Oct16.pdf` (lysbilde 18–31), `Lecture_10_Oct21.pdf` (lysbilde 2–31), `Lecture_11_Oct28.pdf` (lysbilde 3–32), `Lecture_12_Nov06.pdf` (lysbilde 3–18), `TTK4155 Lab Lecture 2.pdf` (SPI og OLED), `I2C_Specification.pdf` (NXP UM10204 rev. 4, s. 4–17), `RS485_Design_Guide_TI.pdf` (s. 1–6), `USB_Nutshell.pdf` (s. 1–5), labmanual 3.1 (RS-232), 3.4 (SPI), 3.5.3 og 3.6.1, Catsoulis kap. 7–11 (via leselista), ATmega162-databladet (SPI s. 157–165, USART s. 166–191), `RS232 Tranceiver MAX233(1).pdf`.
 
 ## Oversikt over tilkoblinger
 
@@ -24,8 +24,17 @@ L6 lysbilde 14–19, L7, LL2, Catsoulis kap. 7:
 - **Single-master**, **synkron** og **full dupleks**. Datarate er **ikke standardisert**. Øvre grense settes av **masterens klokke**, fordi slaven ikke har egen SPI-klokke (LF 2025 Q6). Eksempel fra LF: MCP2515 tåler 10 MHz, men ATmega162 på 4,9152 MHz klarer bare f_CPU/2 ≈ 2,45 MHz.
 - **Distribuert skiftregister**: Masterens og slavens 8-bits registre bytter innhold over 8 klokker. For å lese sender master en dummy-byte (LL2, LL3).
 - Bare én slave kan være valgt om gangen. Ellers driver flere MISO samtidig og lager kortslutning (labmanual s. 41).
+- **SS-fellen på AVR** (databladet, SPI-kapitlet): Er SS-pinnen (PB4) satt som inngang mens SPI er master, og noe trekker den lav, nullstilles MSTR. AVR-en blir da slave, og SPIF settes. Derfor settes PB4 som utgang i `SPI_Init`, selv om den bare brukes som /CS.
+- **SCK-frekvens** (tabell 68):
 
-**SPI-modi** (LL2, tabell 69 i ATmega162-databladet slik LL2 gjengir den):
+| SPI2X SPR1 SPR0 | SCK | SPI2X SPR1 SPR0 | SCK |
+| --- | --- | --- | --- |
+| 0 0 0 | f_osc/4 | 1 0 0 | f_osc/2 |
+| 0 0 1 | f_osc/16 | 1 0 1 | f_osc/8 |
+| 0 1 0 | f_osc/64 | 1 1 0 | f_osc/32 |
+| 0 1 1 | f_osc/128 | 1 1 1 | f_osc/64 |
+
+**SPI-modi** (tabell 69 i ATmega162-databladet, s. 165, bekreftet mot databladet):
 
 | Modus | CPOL | CPHA | Leading edge | Trailing edge |
 | --- | --- | --- | --- | --- |
@@ -127,6 +136,7 @@ L10 lysbilde 18–21, L11 lysbilde 3–7, LL1, labmanual 3.1, Catsoulis kap. 9:
 
 - **UART** (Universal Asynchronous Receiver Transmitter) er en serie/parallell- og parallell/serie-omformer. **Asynkron**: hver side har sin egen klokke, så parametrene må avtales på forhånd. Det er baudrate, antall databit, startbit, stoppbit og paritet, f.eks. **9600 8N1**.
 - Den er grunnlaget for RS-232, RS-422, RS-485 og LIN. **USART** kan i tillegg kjøre synkront. ATmega162 har 2, ATSAM3X8E har 4.
+- **Baudrate på AVR** (databladet, USART-kapitlet): Asynkron normal modus gir BAUD = f_osc/(16·(UBRR+1)), altså UBRR = f_osc/(16·BAUD) − 1. Med U2X = 1 (dobbel hastighet) brukes 8 i stedet for 16. Eksempel med labkrystallen: 4 915 200/(16·9600) − 1 = **31**, og det går opp uten feil.
 - Mottakeren synkroniserer på startbitet og sampler midt i hvert bit. Feil baudrate gir feil data, og derfor velges «rare» krystallverdier som gir eksakte baudrater (L11 lysbilde 6–7).
 - **UART og RS-232 er ikke det samme**: UART er grensesnittet, mens RS-232 er en elektrisk standard (nivåer, kabler, kontakter) (LL1).
 
@@ -141,7 +151,8 @@ Idle ‾‾‾\_S_/D0\D1/D2\D3/D4\D5/D6\D7/ P /‾Stop‾‾   (LSB først, S = 
 - Opprinnelig opptil 38,4 kbps (moderne drivere klarer mer) og maks 25 m kabel.
 - Flytkontroll med maskinvare (RTS/CTS), programvare (Xon/Xoff) eller ingen.
 - Nivåomformer i labben: MAX232/MAX233.
-- ⚠️ Usikker: Lysbildet sier «Space ("1"): −15 V til −3 V, Mark ("0"): 3 V til 15 V». Den vanlige definisjonen er motsatt, med mark = 1 = negativ spenning og space = 0 = positiv. Sjekk boka (kap. 9) før du bruker dette på eksamen. Begge kilder er enige om at logisk 1 er negativ spenning.
+- **Nivåer**: MAX233-databladet sier at EIA/TIA-232 definerer spenning over +3 V som logisk 0. Derfor inverterer mottakerne, og logisk 1 er negativ spenning. Dette er det sikre poenget. Lysbildet kaller −15 til −3 V «space» og +3 til +15 V «mark». Det vanlige er motsatt (mark = 1 = negativ), men databladet bruker ikke ordene mark og space.
+- **MAX233** lager ±10 V fra 5 V med innebygde ladepumper (spenningsdobler og inverter) og trenger ingen ytre kondensatorer. Senderne gir minst ±5 V (typisk ±8 V) inn i 3 kΩ. Mottakerne har terskler på ca. 0,8 og 2,4 V (databladet).
 
 **Feil som går igjen**: TX må kobles til RX og omvendt (LL1, LL2).
 
