@@ -45,8 +45,15 @@
   var N_PLAN = 'ttk4155-plan', N_OPPG = 'ttk4155-oppgaver', N_TEMA = 'ttk4155-tema';
 
   /* ---------- Henting med hurtigbuffer ---------- */
-  var buffer = {};
+  var buffer = {}, ruteNr = 0;
+  /* Svar som kommer etter at brukeren har byttet side, forkastes (ellers kan en treg side overskrive en nyere). */
   function hent(sti, somJson) {
+    var nr = ruteNr, aldri = function () { return new Promise(function () {}); };
+    return hentBuffret(sti, somJson).then(
+      function (v) { return nr === ruteNr ? v : aldri(); },
+      function (e) { if (nr === ruteNr) throw e; return aldri(); });
+  }
+  function hentBuffret(sti, somJson) {
     var nokkel = sti + (somJson ? '#json' : '');
     if (!buffer[nokkel]) {
       buffer[nokkel] = fetch(sti, { cache: 'no-cache' }).then(function (r) {
@@ -434,6 +441,7 @@
 
   /* ---------- Ruter ---------- */
   function ruter() {
+    ruteNr++;
     document.body.classList.remove('meny-apen');
     $('#meny-knapp').setAttribute('aria-expanded', 'false');
     var h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
