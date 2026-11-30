@@ -1,4 +1,13 @@
-# 01 Elektronikk og strømforsyning
+# T01 Elektronikk og strømforsyning
+
+> [!mal] Læringsmål
+> - Forklare jording, avkobling, pull-up/pull-down, open collector/drain, wired-AND og tri-state
+> - Velge og forklare shunt-, lineær- og LDO-regulator, og regne effekttap og virkningsgrad
+> - Forklare hvordan buck og boost virker, og plassere komponentene i skjemaet
+> - Kjenne igjen de vanlige sant/usant-utsagnene om regulatorer
+
+> [!eksamen] Middels prioritet
+> Regulatorer har kommet i 2022, 2023 og 2025, enten som sant/usant-utsagn eller som dra og slipp av buck-, boost- eller lineært skjema (5–11 p).
 
 ## Kretsgrunnlag
 
@@ -116,6 +125,13 @@ GND ----------+-------+---           GND ----------+---------+---
 - Å forveksle buck og boost i skjemaet. I buck sitter bryteren i serie med inngangen og dioden går til jord. I boost sitter spolen i serie med inngangen, bryteren går til jord og dioden går mot utgangen.
 - Å tro at LDO alltid er mest effektiv. Ved stort spenningsfall vinner en standardregulator på grunn av jordpinnestrømmen.
 - Å glemme at line og load regulation gjelder alle regulatortyper.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - Lineær regulator: enkel, billig og lite støy, men tapet er (Vinn − Vut)·I. LDO tåler liten forskjell mellom inn og ut.
+> - Svitsjeregulator: høy virkningsgrad, men rippel på utgangen. Buck senker spenningen, boost øker den.
+> - Buck: bryter i serie, frihjulsdiode til jord, spole i serie til utgangen. Boost: spole i serie, bryter til jord, diode mot utgangen.
+> - Shuntregulator kan lages med en zenerdiode. Load regulation er evnen til å holde Vut når laststrømmen endres.
+> - Avkoblingskondensatorer trengs også med batteri.
 
 ## Kilder
 
