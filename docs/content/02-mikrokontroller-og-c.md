@@ -21,7 +21,9 @@ Krav omfatter sanntid, flere samplingsrater, sikkerhet, driftsmiljø, energi, fy
 - **CPU** består av dataprosesseringsenhet og programkontrollenhet. **Registre**: akkumulator, programteller (PC), instruksjonsregister, stakkpeker, statusregistre og registerfil. **ALU** gjør heltallsaritmetikk og logikk.
 - **Harvard** har separate program- og databusser og -minner (AVR). **Von Neumann** har felles minne for instruksjoner og data.
 
-⚠️ Usikker: Mer om RISC/CISC, Harvard og pipelining står trolig i ProcessorBasics-videoene og Catsoulis kap. 1, som jeg ikke har sett eller lest. Eksamen 2022 stilte utsagn om pipelining, CISC og busmultipleksing, se nedenfor.
+- **Pipelining** overlapper fetch, decode og execute for flere instruksjoner. Det øker antall instruksjoner per tid (gjennomstrømning), men gjør ikke hver enkelt instruksjon raskere. LF 2022 krysset derfor *ikke* av for «pipelining reduserer kjøretiden for instruksjoner i kjernen».
+
+Mer teori om RISC/CISC og Harvard finnes i ProcessorBasics-videoene (Panopto) og Catsoulis kap. 1. Ingen av dem ligger som tekst i Canvas. Utsagnene eksamen har spurt om, står nedenfor.
 
 ### ATmega162 (node 1)
 
@@ -126,18 +128,23 @@ uint8_t can_motta(can_melding_t *m);         /* 1 = fikk */
 | 2023 | Q1 «MC 1», Q2 «MC 2» (4,5 p hver) | Utsagn om innvevde systemer, RTOS, MCU, Harvard, avbrudd, RS-232/422, partiell dekoding, wait states. Feil kryss ga **minuspoeng** |
 | 2022 | Q1–Q4 og Q6 (3 p hver) | Innvevde systemer, CISC/RISC, pipelining, ekstern buss, busmultipleksing, Flash, 8-bit, Von Neumann, minnetyper, polling og avbrudd |
 
-**Utsagn verdt å kunne.** Sannhetsverdiene er mine egne vurderinger, fordi avkryssingen ikke vises som tekst i løsningsforslagene. ⚠️ Usikker der det er merket.
+**Utsagn verdt å kunne** (fasit fra avkrysningen i LF 2022 Q1–Q4 og Q6 og LF 2023 Q1–Q2):
 
-- «Innvevde systemer trenger RTOS for å oppfylle harde sanntidskrav» – usant (de *kan* ha nytte av RTOS).
-- «Innvevde datamaskiner er mindre vanlige enn PC-er» – usant.
-- «MCU integrerer CPU, buss, minne og I/O på én brikke» – sant.
-- «8-bit MCU kjennes på 8-bit adressebuss» – usant, 8 bit er databredden.
-- «MCU-er bruker vanligvis Flash som programminne» – sant.
-- «Ingen forskjell på data- og programminne i Harvard» – usant.
-- «Von Neumann skiller instruksjoner og data prinsipielt» – usant.
-- «SRAM er ikke-flyktig» – usant. «Flash er symmetrisk, med lik lese- og skrivehastighet» – usant.
-- «CISC trenger mer programminne» – LF 2022 sier utsagnet var uheldig formulert og at det burde vært usant. Karaktergrensene ble senket 7 poeng som kompensasjon.
-- «Pipelining reduserer kjøretid» – sant. «Busmultipleksing sparer pinner» – sant. «Wait states brukes for å justere krystallfrekvensen» – usant (2022). «… brukes mot tregere minner og I/O» – sant (2023, ⚠️ Usikker på fasit).
+- «Innvevde systemer trenger RTOS for å oppfylle harde sanntidskrav» – usant. «De kan ha nytte av et RTOS i komplekse industrielle anvendelser» – sant.
+- «Innvevde datamaskiner er laget og optimalisert for en bestemt oppgave» – sant. «De er typisk basert på mikrokontrollere» – sant.
+- «De er vanligvis bygd inn i et større mekanisk og elektrisk system og står for den logiske funksjonen» – sant.
+- «De må alltid oppfylle harde sanntidskrav», «er PC-er for tøffe miljøer», «har ikke brukergrensesnitt», «må programmeres i assembly» og «er mindre vanlige enn PC-er» – alle usanne.
+- «MCU integrerer CPU, buss, minne og I/O på én brikke» – sant. «MCU-er bruker vanligvis Flash som programminne» – sant.
+- «8-bit MCU kjennes på 8-bit adressebuss» – usant, 8 bit er databredden. «MCU-er trenger ekstern SRAM» og «MCU-er er RISC per definisjon» – usant. «MCU-er egner seg ikke for flyttall» – usant.
+- «Ingen forskjell på data- og programminne i Harvard» – usant. «Von Neumann skiller instruksjoner og data prinsipielt» – usant.
+- «FRAM, SRAM og Flash er ikke-flyktige» – usant (SRAM er flyktig). «Flash er symmetrisk, med lik lese- og skrivehastighet» – usant.
+- «Kontrollbussen i ATmega-ens eksterne buss er RD, WR og ALE» – sant. «Adressebussens bredde gir adresserommet ved lineær adressering» – sant.
+- «ATmega162 har et eksternt bussgrensesnitt» – sant. «Busmultipleksing sparer pinner» – sant.
+- «Pipelining reduserer kjøretiden for instruksjoner i kjernen» – ikke avkrysset, altså usant (se over). «Kompilatoren er mindre viktig for RISC» – usant.
+- «CISC trenger mer programminne» – ikke avkrysset. LF 2022 sier utsagnet var uheldig formulert, og karaktergrensene ble senket 7 poeng som kompensasjon.
+- «Wait states brukes for å justere krystallfrekvensen» – usant (2022). «… brukes mot tregere minner og I/O» – sant (2023).
+- «Polling er det samme som busy waiting og må brukes varsomt i sanntidssystemer» – sant. «Kjøretid er viktig når man skriver ISR-er» – sant.
+- «Polling sparer strøm», «et vektorisert avbrudd har null latens», «ingen avbrudd har høyere prioritet enn de eksterne» (RESET har det) og «avbrudd frarådes fordi de er uforutsigbare» – alle usanne.
 
 ## Vanlige feil
 
@@ -147,7 +154,7 @@ uint8_t can_motta(can_melding_t *m);         /* 1 = fikk */
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `Lecture_1_Aug19.pdf` (lysbilde 13–18)
 - `Lecture_5_Sep11.pdf` (lysbilde 3–9)
@@ -161,3 +168,4 @@ Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merk
 - `Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf` (s. 1–2, 38–39)
 - `Low Power Techniques for Atmel SMART ARM.pdf`
 - `Atmel-ICE Userguide.pdf`
+- LF med avkrysning: `TTK4155-suggested_solution-2022_comment.pdf` (Q1–Q4, Q6) og `TTK4155-suggested-solution-autumn2023.pdf` (Q1–Q2)
