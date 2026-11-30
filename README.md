@@ -12,6 +12,10 @@ Studiemateriell for eksamen i **TTK4155 Industrielle og innebygde datasystemers 
 - **Oppgavebank** (`oppgaver.json`): 65 eksamensoppgaver med tema, år og vanskelighetsgrad
 - **Formelark** (utskriftsvennlig) og **ordliste** norsk–engelsk
 - **Kilder** med liste over hva som ikke er lest (`kilder.md`)
+- **Øvingsarena** (`bank.json` + kapitteltestene): spørsmål av typene flervalg, flere riktige, sant/usant, tallsvar, koble sammen, plasser i figur, fyll inn og kodeluker, med filtre og status
+- **Generatorer** i `ov.js`: SPI-bølgeform, CAN-arbitrering, bit stuffing, minnekart, timer i CTC, UART-baudrate, A/D, CAN bit timing og servo-PWM, med nye tall hver gang
+- **Kodearena** (`kode.json`): C-oppgaver for ATmega162 og ATSAM3X8E med fasit og rubrikk. Fasitene er kompilert med avr-gcc og arm-none-eabi-gcc
+- **Eksamenssimulator** (`eksamener.json`): tre øvingseksamener på 100 poeng og et tilfeldig sett
 
 ## Bruk
 
@@ -28,4 +32,4 @@ Studiemateriell for eksamen i **TTK4155 Industrielle og innebygde datasystemers 
 
 ## Teknisk
 
-Statisk side uten byggesteg: `index.html`, `style.css` og `app.js`. Bibliotekene hentes fra CDN: [marked](https://marked.js.org/) (Markdown), [KaTeX](https://katex.org/) (formler) og [highlight.js](https://highlightjs.org/) (C-kode).
+Statisk side uten byggesteg: `index.html`, `style.css`, `app.js` og `ov.js` (øvingsdelen). Bibliotekene hentes fra CDN: [marked](https://marked.js.org/) (Markdown), [KaTeX](https://katex.org/) (formler) og [highlight.js](https://highlightjs.org/) (C-kode).
