@@ -1,10 +1,6 @@
 # 06 Serielle busser: SPI, I2C, UART/RS-232, RS-422/485, USB
 
-**Kilder:** `Lecture_6_Sep23.pdf` (lysbilde 11–30), `Lecture_7_Sep25.pdf` (lysbilde 2–19), `Lecture_9_Oct16.pdf` (lysbilde 18–31), `Lecture_10_Oct21.pdf` (lysbilde 2–31), `Lecture_11_Oct28.pdf` (lysbilde 3–32), `Lecture_12_Nov06.pdf` (lysbilde 3–18), `TTK4155 Lab Lecture 2.pdf` (SPI og OLED), `I2C_Specification.pdf` (NXP UM10204 rev. 4, s. 4–17), `RS485_Design_Guide_TI.pdf` (s. 1–6), `USB_Nutshell.pdf` (s. 1–5), labmanual 3.1 (RS-232), 3.4 (SPI), 3.5.3 og 3.6.1, Catsoulis kap. 7–11 (via leselista), ATmega162-databladet (SPI s. 157–165, USART s. 166–191), `RS232 Tranceiver MAX233(1).pdf`.
-
 ## Oversikt over tilkoblinger
-
-L9 lysbilde 18, L10 lysbilde 2:
 
 | Nivå | Eksempler |
 | --- | --- |
@@ -14,18 +10,16 @@ L9 lysbilde 18, L10 lysbilde 2:
 | Nettverk (N:N) | CAN, RS-485, LAN/Ethernet |
 | Trådløst | IR/IrDA, ISM, Wi-Fi, Bluetooth, LPWAN |
 
-Synkrone serielle busser har egen klokkelinje, få pinner, lav kompleksitet, korte avstander og lav pris. Nesten alle MCU-er har maskinvarestøtte for dem (L6 lysbilde 12).
+Synkrone serielle busser har egen klokkelinje, få pinner, lav kompleksitet, korte avstander og lav pris. Nesten alle MCU-er har maskinvarestøtte for dem.
 
 ## SPI (Serial Peripheral Interface)
 
-L6 lysbilde 14–19, L7, LL2, Catsoulis kap. 7:
-
 - **Fire linjer**: SCLK, MOSI, MISO og /SS. Med N slaver har du **3 delte linjer + N chip select** (LF 2025 Q6).
 - **Single-master**, **synkron** og **full dupleks**. Datarate er **ikke standardisert**. Øvre grense settes av **masterens klokke**, fordi slaven ikke har egen SPI-klokke (LF 2025 Q6). Eksempel fra LF: MCP2515 tåler 10 MHz, men ATmega162 på 4,9152 MHz klarer bare f_CPU/2 ≈ 2,45 MHz.
-- **Distribuert skiftregister**: Masterens og slavens 8-bits registre bytter innhold over 8 klokker. For å lese sender master en dummy-byte (LL2, LL3).
-- Bare én slave kan være valgt om gangen. Ellers driver flere MISO samtidig og lager kortslutning (labmanual s. 41).
-- **SS-fellen på AVR** (databladet, SPI-kapitlet): Er SS-pinnen (PB4) satt som inngang mens SPI er master, og noe trekker den lav, nullstilles MSTR. AVR-en blir da slave, og SPIF settes. Derfor settes PB4 som utgang i `SPI_Init`, selv om den bare brukes som /CS.
-- **SCK-frekvens** (tabell 68):
+- **Distribuert skiftregister**: Masterens og slavens 8-bits registre bytter innhold over 8 klokker. For å lese sender master en dummy-byte.
+- Bare én slave kan være valgt om gangen. Ellers driver flere MISO samtidig og lager kortslutning.
+- **SS-fellen på AVR**: Er SS-pinnen (PB4) satt som inngang mens SPI er master, og noe trekker den lav, nullstilles MSTR. AVR-en blir da slave, og SPIF settes. Derfor settes PB4 som utgang i `SPI_Init`, selv om den bare brukes som /CS.
+- **SCK-frekvens**:
 
 | SPI2X SPR1 SPR0 | SCK | SPI2X SPR1 SPR0 | SCK |
 | --- | --- | --- | --- |
@@ -34,7 +28,7 @@ L6 lysbilde 14–19, L7, LL2, Catsoulis kap. 7:
 | 0 1 0 | f_osc/64 | 1 1 0 | f_osc/32 |
 | 0 1 1 | f_osc/128 | 1 1 1 | f_osc/64 |
 
-**SPI-modi** (tabell 69 i ATmega162-databladet, s. 165, bekreftet mot databladet):
+**SPI-modi**:
 
 | Modus | CPOL | CPHA | Leading edge | Trailing edge |
 | --- | --- | --- | --- | --- |
@@ -88,11 +82,11 @@ uint8_t SPI_Transfer(uint8_t ut)       /* chip select styres av kalleren */
 }
 ```
 
-**Varianter** (L9 lysbilde 30–31, L10 lysbilde 15–17):
+**Varianter**:
 
 - **MICROWIRE** er et subsett av SPI modus 0 (og forgjengeren til SPI), ofte i halv dupleks med tre ledere (SIO, SCLK, CS).
 - **1-Wire** har én leder pluss jord, ca. 16 kbps, rekkevidde rundt 100 m, parasittisk strømforsyning og unik 64-bit ROM-ID.
-- Nyere etterfølgere er QSPI, eSPI og I3C (L6 lysbilde 13).
+- Nyere etterfølgere er QSPI, eSPI og I3C.
 
 | | 1-Wire | I2C | SPI |
 | --- | --- | --- | --- |
@@ -101,21 +95,17 @@ uint8_t SPI_Transfer(uint8_t ut)       /* chip select styres av kalleren */
 | Hastighet | ca. 16 kbps | 100 kbps–3,4 Mbps | > 10 Mbps |
 | Adressering | 64-bit ROM-ID | 7 eller 10 bit | én CS per enhet |
 
-Kilde: L10 lysbilde 17.
-
 ## I2C (Inter-Integrated Circuit)
 
-L9–L10, UM10204 s. 4–17, Catsoulis kap. 8:
-
-- **To linjer**: SDA (data) og SCL (klokke), med pull-up-motstander. Utgangene er **open drain/collector**, som gir **wired-AND**. Det gjør multi-master mulig (L10 lysbilde 4–6).
+- **To linjer**: SDA (data) og SCL (klokke), med pull-up-motstander. Utgangene er **open drain/collector**, som gir **wired-AND**. Det gjør multi-master mulig.
 - **Multi-master** med kollisjonsdeteksjon og arbitrering, men oftest med én master. Linjene er toveis, men kommunikasjonen er **halv dupleks**.
-- **Hastigheter**: Standard 100 kbit/s, Fast 400 kbit/s, Fast-mode Plus 1 Mbit/s, High-speed 3,4 Mbit/s og Ultra Fast 5 Mbit/s (bare enveis) (UM10204 s. 4–5, L10 lysbilde 4). Antall enheter begrenses av busskapasitansen.
-- **Bitoverføring**: SDA må være stabil mens SCL er høy, og kan bare endres når SCL er lav (UM10204 s. 9–10).
+- **Hastigheter**: Standard 100 kbit/s, Fast 400 kbit/s, Fast-mode Plus 1 Mbit/s, High-speed 3,4 Mbit/s og Ultra Fast 5 Mbit/s (bare enveis). Antall enheter begrenses av busskapasitansen.
+- **Bitoverføring**: SDA må være stabil mens SCL er høy, og kan bare endres når SCL er lav.
 - **START** (S): SDA går høy→lav mens SCL er høy. **STOP** (P): SDA går lav→høy mens SCL er høy. Begge genereres alltid av master. Repeated START (Sr) holder bussen opptatt.
 - **Byteformat**: 8 bit, MSB først, og hver byte etterfølges av **ACK**. Mottakeren trekker SDA lav i 9. klokkepuls. SDA høy i 9. puls er **NACK**. Ingen mottaker med den adressen, en opptatt mottaker, ukjent data eller en master-mottaker som vil avslutte, gir NACK.
 - **Adresse**: Første byte er 7-bit slaveadresse + R/W (0 = skriv, 1 = les). 10-bit adressering starter med `1111 0XX`. Det finnes også «general call».
 - **Klokkesynk**: Fordi SCL er wired-AND, bestemmer masteren med lengst LOW og den med kortest HIGH klokka.
-- **Arbitrering** skjer bit for bit på SDA mens SCL er høy. En master som sender HIGH men ser LOW, har tapt og slår av driveren sin. **Ingen data går tapt**, og det finnes ingen sentral master eller fast prioritet (UM10204 s. 12–13).
+- **Arbitrering** skjer bit for bit på SDA mens SCL er høy. En master som sender HIGH men ser LOW, har tapt og slår av driveren sin. **Ingen data går tapt**, og det finnes ingen sentral master eller fast prioritet.
 - **Clock stretching**: Slaven holder SCL lav for å få master til å vente.
 
 ```
@@ -128,42 +118,38 @@ SDA  ‾‾\____X A6 X A5 X … X R/W X ACK X ... __/‾‾
 
 **Eksamen 2023 Q9** (3 p): Merk av master, slaver, **pull-up**-motstander, SCL og SDA. Distraktorene var MISO/MOSI, D+/D−, CAN H/L, pull-down og termineringsmotstander.
 
-**I2C sammenlignet med SPI** (leselista ber om det): I2C har færre ledere, adressering i protokollen og multi-master, men er tregere og halv dupleks. SPI er raskere og full dupleks, men trenger én CS per slave og har bare én master.
+**I2C sammenlignet med SPI**: I2C har færre ledere, adressering i protokollen og multi-master, men er tregere og halv dupleks. SPI er raskere og full dupleks, men trenger én CS per slave og har bare én master.
 
 ## UART og RS-232
 
-L10 lysbilde 18–21, L11 lysbilde 3–7, LL1, labmanual 3.1, Catsoulis kap. 9:
-
 - **UART** (Universal Asynchronous Receiver Transmitter) er en serie/parallell- og parallell/serie-omformer. **Asynkron**: hver side har sin egen klokke, så parametrene må avtales på forhånd. Det er baudrate, antall databit, startbit, stoppbit og paritet, f.eks. **9600 8N1**.
 - Den er grunnlaget for RS-232, RS-422, RS-485 og LIN. **USART** kan i tillegg kjøre synkront. ATmega162 har 2, ATSAM3X8E har 4.
-- **Baudrate på AVR** (databladet, USART-kapitlet): Asynkron normal modus gir BAUD = f_osc/(16·(UBRR+1)), altså UBRR = f_osc/(16·BAUD) − 1. Med U2X = 1 (dobbel hastighet) brukes 8 i stedet for 16. Eksempel med labkrystallen: 4 915 200/(16·9600) − 1 = **31**, og det går opp uten feil.
-- Mottakeren synkroniserer på startbitet og sampler midt i hvert bit. Feil baudrate gir feil data, og derfor velges «rare» krystallverdier som gir eksakte baudrater (L11 lysbilde 6–7).
-- **UART og RS-232 er ikke det samme**: UART er grensesnittet, mens RS-232 er en elektrisk standard (nivåer, kabler, kontakter) (LL1).
+- **Baudrate på AVR**: Asynkron normal modus gir BAUD = f_osc/(16·(UBRR+1)), altså UBRR = f_osc/(16·BAUD) − 1. Med U2X = 1 (dobbel hastighet) brukes 8 i stedet for 16. Eksempel med labkrystallen: 4 915 200/(16·9600) − 1 = **31**, og det går opp uten feil.
+- Mottakeren synkroniserer på startbitet og sampler midt i hvert bit. Feil baudrate gir feil data, og derfor velges «rare» krystallverdier som gir eksakte baudrater.
+- **UART og RS-232 er ikke det samme**: UART er grensesnittet, mens RS-232 er en elektrisk standard (nivåer, kabler, kontakter).
 
 ```
 Idle ‾‾‾\_S_/D0\D1/D2\D3/D4\D5/D6\D7/ P /‾Stop‾‾   (LSB først, S = startbit = 0)
 ```
 
-**RS-232C** (L10 lysbilde 21):
+**RS-232C**:
 
 - Fra 1969, asynkron, **ubalansert (single-ended)** og referert til lokal jord.
 - 1 startbit, 7/8/9 databit, paritet none/even/odd og 1/1,5/2 stoppbit.
 - Opprinnelig opptil 38,4 kbps (moderne drivere klarer mer) og maks 25 m kabel.
 - Flytkontroll med maskinvare (RTS/CTS), programvare (Xon/Xoff) eller ingen.
 - Nivåomformer i labben: MAX232/MAX233.
-- **Nivåer**: MAX233-databladet sier at EIA/TIA-232 definerer spenning over +3 V som logisk 0. Derfor inverterer mottakerne, og logisk 1 er negativ spenning. Dette er det sikre poenget. Lysbildet kaller −15 til −3 V «space» og +3 til +15 V «mark». Det vanlige er motsatt (mark = 1 = negativ), men databladet bruker ikke ordene mark og space.
-- **MAX233** lager ±10 V fra 5 V med innebygde ladepumper (spenningsdobler og inverter) og trenger ingen ytre kondensatorer. Senderne gir minst ±5 V (typisk ±8 V) inn i 3 kΩ. Mottakerne har terskler på ca. 0,8 og 2,4 V (databladet).
+- **Nivåer**: EIA/TIA-232 definerer spenning over +3 V som logisk 0. Derfor inverterer mottakerne, og logisk 1 er negativ spenning. Dette er det sikre poenget. Lysbildet kaller −15 til −3 V «space» og +3 til +15 V «mark». Det vanlige er motsatt (mark = 1 = negativ), men databladet bruker ikke ordene mark og space.
+- **MAX233** lager ±10 V fra 5 V med innebygde ladepumper (spenningsdobler og inverter) og trenger ingen ytre kondensatorer. Senderne gir minst ±5 V (typisk ±8 V) inn i 3 kΩ. Mottakerne har terskler på ca. 0,8 og 2,4 V.
 
-**Feil som går igjen**: TX må kobles til RX og omvendt (LL1, LL2).
+**Feil som går igjen**: TX må kobles til RX og omvendt.
 
 ## RS-422 og RS-485
 
-L10 lysbilde 22–31, L11, `RS485_Design_Guide_TI.pdf`:
-
 - **Balansert/differensiell** overføring på tvunnet par. Støy kobles likt inn på begge ledere og fjernes av den differensielle mottakeren.
-- **RS-422** er punkt-til-punkt eller multidrop med én sender. **RS-485** er en **multipunktbuss** og en ren **elektrisk standard**. Protokollen kommer fra høyere lag (TI s. 1).
+- **RS-422** er punkt-til-punkt eller multidrop med én sender. **RS-485** er en **multipunktbuss** og en ren **elektrisk standard**. Protokollen kommer fra høyere lag.
 
-| Egenskap | RS-485 (TI s. 1–5) |
+| Egenskap | RS-485 |
 | --- | --- |
 | Common mode | −7 V til +12 V |
 | Driver ut / mottaker-terskel | ≥ 1,5 V differensielt over 54 Ω / ±200 mV |
@@ -173,17 +159,15 @@ L10 lysbilde 22–31, L11, `RS485_Design_Guide_TI.pdf`:
 | Terminering | 120 Ω i begge ender (eller 2 × 60 Ω + 220 pF). Korte stubber, daisy-chain |
 | Failsafe | biasmotstander gir definert tilstand ved åpen, kortsluttet eller ledig buss |
 
-- **Halv dupleks** (2 ledere): Bare én driver kan være aktiv om gangen, og programvaren styrer **DE** og **/RE** (f.eks. på MAX485). **Full dupleks** krever 4 ledere (TI s. 2).
+- **Halv dupleks** (2 ledere): Bare én driver kan være aktiv om gangen, og programvaren styrer **DE** og **/RE** (f.eks. på MAX485). **Full dupleks** krever 4 ledere.
 - MAX485 (eksamen 2021, figur 4): RO er mottakerutgang, /RE aktiverer RO når lav, DE aktiverer driveren når høy, DI er driverinngang, og A/B er bussen.
-- Det finnes en TVS-diode mot transienter (L10 lysbilde 30), og jordpotensialforskjeller må håndteres, ev. med isolasjon (TI s. 6).
+- Det finnes en TVS-diode mot transienter, og jordpotensialforskjeller må håndteres, ev. med isolasjon.
 
 ## USB
 
-L11 lysbilde 18–32, L12 lysbilde 3–18, `USB_Nutshell.pdf` s. 1–5, Catsoulis kap. 11:
-
-- **Vertssentrert**: én host per buss, ikke multi-master (OTG kan forhandle hvem som er host). Host planlegger all båndbredde, og alle transaksjoner starter med en **token-pakke** fra host, deretter **data-pakke** og **handshake** (L12 lysbilde 11–14).
-- **Topologi**: tiered star med hubber, opptil 127 enheter. Strøm kan overvåkes per port, og hubben filtrerer bort trafikk i høyere hastighet til tregere enheter (Nutshell s. 3–4).
-- **Hastigheter**: Low 1,5 Mbit/s, Full 12 Mbit/s og High 480 Mbit/s (USB 2.0). Nyere generasjoner står i L11 lysbilde 18.
+- **Vertssentrert**: én host per buss, ikke multi-master (OTG kan forhandle hvem som er host). Host planlegger all båndbredde, og alle transaksjoner starter med en **token-pakke** fra host, deretter **data-pakke** og **handshake**.
+- **Topologi**: tiered star med hubber, opptil 127 enheter. Strøm kan overvåkes per port, og hubben filtrerer bort trafikk i høyere hastighet til tregere enheter.
+- **Hastigheter**: Low 1,5 Mbit/s, Full 12 Mbit/s og High 480 Mbit/s (USB 2.0).
 - **Kabel**: 4 ledere: +5 V, GND og tvunnet differensielt par D+/D−. Kodingen er **NRZI** med sync-felt.
 - **Type A**-kontakten vender oppstrøms mot host/hub, **type B** sitter på enheten. Plug-and-play med drivere lastes etter VID/PID.
 
@@ -194,9 +178,7 @@ L11 lysbilde 18–32, L12 lysbilde 3–18, `USB_Nutshell.pdf` s. 1–5, Catsouli
 | Bulk | store sporadiske blokker (filer) | garantert levering, ingen garantert båndbredde |
 | Isochronous | tidskritisk strøm (lyd/video) | garantert båndbredde, feildeteksjon, men ingen retransmisjon |
 
-Kilde: L12 lysbilde 10.
-
-Komponenter fra forelesningen: MAX3420E er en USB 2.0 Full-Speed enhetskontroller over SPI (EP0 + 3 endepunkter). FTDI-brikker er broer mellom USB og UART/RS-485/422/232. På Arduino Due er ATmega16U2 en bro mellom USB og UART (labmanual s. 42).
+Komponenter fra forelesningen: MAX3420E er en USB 2.0 Full-Speed enhetskontroller over SPI (EP0 + 3 endepunkter). FTDI-brikker er broer mellom USB og UART/RS-485/422/232. På Arduino Due er ATmega16U2 en bro mellom USB og UART.
 
 ## Slik er det spurt om på eksamen
 
@@ -218,3 +200,22 @@ USB har ikke vært spurt om 2021–2025 i settene jeg har lest.
 - Å kalle RS-232 balansert. Det er RS-422 og RS-485 som er differensielle.
 - Å glemme terminering i begge ender på RS-485, eller å la to drivere være aktive samtidig.
 - Å glemme dummy-byte ved lesing over SPI.
+
+## Kilder
+
+Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+
+- `Lecture_6_Sep23.pdf` (lysbilde 11–30)
+- `Lecture_7_Sep25.pdf` (lysbilde 2–19)
+- `Lecture_9_Oct16.pdf` (lysbilde 18–31)
+- `Lecture_10_Oct21.pdf` (lysbilde 2–31)
+- `Lecture_11_Oct28.pdf` (lysbilde 3–32)
+- `Lecture_12_Nov06.pdf` (lysbilde 3–18)
+- `TTK4155 Lab Lecture 2.pdf` (SPI og OLED)
+- `I2C_Specification.pdf` (NXP UM10204 rev. 4, s. 4–17)
+- `RS485_Design_Guide_TI.pdf` (s. 1–6)
+- `USB_Nutshell.pdf` (s. 1–5)
+- Labmanual 3.1 (RS-232), 3.4 (SPI), 3.5.3 og 3.6.1
+- Catsoulis kap. 7–11 (via leselista)
+- ATmega162-databladet (SPI s. 157–165, USART s. 166–191)
+- `RS232 Tranceiver MAX233(1).pdf`
