@@ -77,7 +77,15 @@ Lav SNR over stor båndbredde gir samme kapasitet som høy SNR over smal båndbr
 | Ikke-cellulær LPWAN | LoRaWAN, Sigfox, Wi-SUN, Wi-Fi HaLow, DECT NR+ |
 | Globalt | satellitt-IoT (NTN) |
 
-- Applikasjonens krav (rekkevidde, datarate, effekt, sikkerhet, kompleksitet, kostnad og forretningsmodell) bestemmer valget. **LoRaWAN-arkitektur**: endenoder sender via gateways til nettverks- og applikasjonsservere. ⚠️ Usikker: Detaljene om LoRaWAN-arkitekturen står i figurer jeg ikke har lest.
+- Applikasjonens krav (rekkevidde, datarate, effekt, sikkerhet, kompleksitet, kostnad og forretningsmodell) bestemmer valget.
+- **LoRaWAN-arkitektur** (lysbilde 6) har fire ledd:
+  1. **Endenoder** (f.eks. sporing av kjæledyr, salgsautomat, røykvarsler, søppeldunk og vannmåler) sender trådløst med LoRa RF/LoRaWAN.
+  2. **Konsentratorer/gatewayer** tar imot og sender videre over LTE, LTE-M eller Ethernet (TCP/IP med TLS 1.2).
+  3. **Nettverksserveren** sitter på internett.
+  4. **Applikasjonsservere** mottar dataene (TCP/IP med TLS 1.2).
+
+  Nyttelasten er AES-kryptert hele veien fra endenoden til applikasjonsserveren.
+- **Eksempel på LoRa-endenode** (lysbilde 7): Modulen RM1261/RM1262 har en EFR32-SoC (32-bit ARM Cortex-M33, 512 kB Flash, 32 kB RAM, opptil 76,8 MHz) og en SX1261/SX1262 LoRa-radio. Radioen er koblet til over SPI (NSS, SCK, MOSI, MISO) pluss BUSY, DIO1 og nRESET.
 
 ## Industrielle datamaskinformater
 
@@ -105,12 +113,12 @@ Jeg fant ingen oppgaver om disse temaene i eksamenssettene 2021–2025. Det er l
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `Lecture_6_Sep23.pdf` (lysbilde 31–38)
 - `Lecture_12_Nov06.pdf` (lysbilde 19–38)
 - `Lecture_13_Nov13.pdf` (lysbilde 1–45)
-- `Lecture_14_Nov20.pdf` (lysbilde 1–15)
+- `Lecture_14_Nov20.pdf` (lysbilde 1–15, LoRaWAN-figurene på lysbilde 6–7)
 - Catsoulis kap. 10 (IrDA) og kap. 12 (via leselista)
 - `BLE BT840F.pdf` og `microcontroller nRF52840.pdf` (oversikt)
 - Lab-nettsiden ttk4155.github.io/docs
