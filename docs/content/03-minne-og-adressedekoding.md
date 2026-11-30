@@ -1,4 +1,13 @@
-# 03 Minne, ekstern buss og adressedekoding
+# T03 Minne, ekstern buss og adressedekoding
+
+> [!mal] Læringsmål
+> - Tegne minnekartet til ATmega162, med internt og eksternt område
+> - Forklare den multipleksede bussen: ALE, latch, /RD og /WR, og busstimingen T1–T4
+> - Finne start, slutt og størrelse for hver enhet ut fra dekodingslogikken
+> - Forklare forskjellen på full og partiell dekoding, og hva speiling er
+
+> [!eksamen] Høy prioritet
+> Minnekart og adressedekoding har vært med hvert år 2021–2025 (6 p). Oppgaven er nesten alltid å finne start, slutt og størrelse fra logikken.
 
 ## Minnekart for ATmega162
 
@@ -142,6 +151,13 @@ A15 A14 A13
 - Kontrollbussen på ATmega162 er **/RD, /WR og ALE** (2022 Q4).
 - Partiell dekoding bruker de mest signifikante bitene av **adressebussen**, ikke databussen (2022 Q4 og 2023 Q2).
 - SRAM-en (IDT7164, 8K × 8) har to chip enable-pinner: **/CS1 er aktiv lav** og **CS2 er aktiv høy**. Kretsen går i standby når /CS1 er høy eller CS2 er lav. Den pinnen du ikke bruker, må kobles fast og ikke flyte. Med 12-bit buss bruker labben bare 2 KB av de 8 KB.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - Intern del av ATmega162 slutter på 0x04FF. Eksternt område er 0x0500–0xFFFF.
+> - Med JTAG på (XMM = 100) er bare 12 adressebit igjen: 4 KB eksternt.
+> - Størrelse = 2^(antall adressebit som ikke er med i dekodingen). Start = laveste adresse der chip select er aktiv.
+> - Partiell dekoding gir enkel logikk, men speilinger og sløst adresserom.
+> - ALE låser lav adressebyte i latchen. /WR og /RD er aktive i T3.
 
 ## Kilder
 
