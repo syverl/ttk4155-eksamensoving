@@ -90,15 +90,23 @@ GND ----------+-------+---           GND ----------+---------+---
 | 2023 | Q4 «Power» (4,5 p) + Q5 «Switching regulator» (3,5 p) | Sant/usant + bygg en buck-regulator |
 | 2022 | Q7 «Power 1» (3 p), Q8 «Power 2» (3 p), Q9 «Voltage regulator circuit» (5 p) | Sant/usant + 5 V-regulator med dra og slipp |
 
-⚠️ Usikker: Selve skjemaene i dra og slipp-oppgavene er figurer jeg ikke har fått lest. Fasiten der er «se lesestoffet» (LF 2025).
+**Fasit på dra og slipp-skjemaene** (avhuket i LF):
 
-**Typiske utsagn** (sant/usant, 2022–2023). Sannhetsverdiene er mine egne vurderinger ut fra lesestoffet, fordi riktig avkryssing ikke vises som tekst i løsningsforslagene.
+- **Boost, 2025 Q3**: 3 V inn. Spolen sitter i serie fra inngangen til et knutepunkt. En NPN-transistor går fra knutepunktet til jord og styres av PWM CONTROL. Dioden går fra knutepunktet mot utgangen (anode mot spolen). En elektrolyttkondensator (+ opp) står parallelt med lasten, og utgangen er 5 V.
+- **Buck, 2023 Q5**: 12 V inn. Bryteren (SWITCH, styrt av PWM CONTROL) sitter i serie med inngangen. Frihjulsdioden går fra jord opp til knutepunktet etter bryteren (katode mot knutepunktet). Spolen går i serie videre til utgangen, og kondensatoren (+ opp) står parallelt med lasten. Utgangen er 5 V.
+- **Lineær 5 V-regulator, 2022 Q9**: 12 V inn med kondensator til jord, LM7805 med pinne 1 = Vin, 3 = Vout og 2 = jord (rett ledning til jord), og kondensator til jord på utgangen. Distraktorene var blant annet SFH485 og MPSA56 tegnet som «regulatorer», dioder, zenerdiode, spole og 3,3 V.
+
+**Sant/usant-utsagn** (2022 Q7–Q8 og 2023 Q4, fasit fra avkrysningen i LF):
 
 - «Lineære regulatorer bruker PWM for å regulere» – usant.
-- «Lineære regulatorer støyer mindre enn svitsjeregulatorer» – sant.
+- «Lineære regulatorer støyer mindre enn svitsjeregulatorer» – sant. «Lineære er enkle, billige og lite støyende» – sant.
+- «Lineære regulatorer har bedre virkningsgrad enn svitsjeregulatorer» – usant.
 - «Shuntregulatorer kan baseres på zenerdiode» – sant. «… på Schottky-diode» – usant.
+- «Load regulation er evnen til å holde utgangsspenningen når laststrømmen endres» – sant.
+- «Load og line regulation gjelder bare lineære regulatorer» – usant.
 - «LDO egner seg for batteri» – sant. «Lav dropout hindrer bruk av LDO på batteri» – usant.
-- «Svitsjeregulatorer har rippel på utgangen» – sant.
+- «LDO er kjent for god virkningsgrad ved høy laststrøm» – usant.
+- «Svitsjeregulatorer har rippel på utgangen» – sant. «Svitsjeregulatorer egner seg for batteri» – sant.
 - «Boost øker strømmen og senker spenningen» – usant, den øker spenningen.
 - «Avkoblingskondensatorer kan sløyfes ved batteridrift» – usant.
 - «Buck bør ikke brukes når virkningsgrad er kritisk» – usant.
@@ -111,7 +119,7 @@ GND ----------+-------+---           GND ----------+---------+---
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `Lecture_2_Aug21.pdf` (lysbilde 1–7)
 - `Lecture_3_Aug26.pdf` (lysbilde 1–8)
@@ -123,3 +131,4 @@ Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merk
 - `atmel-2521-avr-hardware-design-considerations_applicationnote_avr042.pdf` (AVR042, også i eldre versjon)
 - `Voltage Regulator MC7805.pdf`
 - `RS232 Tranceiver MAX233(1).pdf`
+- LF med avkrysning og dra og slipp-fasit: `TTK4155-suggested_solution-2022_comment.pdf` (Q7–Q9), `TTK4155-suggested-solution-autumn2023.pdf` (Q4–Q5), `TTK4155_Exam_Dec2025_Solution_comments.pdf` (Q3)
