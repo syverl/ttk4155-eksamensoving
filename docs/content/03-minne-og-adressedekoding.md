@@ -42,20 +42,18 @@ Adressene **0x0000–0x04FF (1280 adresser)** er interne og kan ikke nås ekster
 | 110 | 2 | PC7–PC2 |
 | 111 | 0 | hele port C |
 
-**Busstiming** (forenklet, skrive- og lesesyklus):
+**Busstiming uten wait states** (databladets figur 13). En buss-syklus er fire klokkeperioder, T1–T4:
 
-```
-          T1        T2        T3        T4
-CLK    _/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_
-ALE    ‾‾\_____________________________     (latch låser adressen på fallende flanke)
-A15:8  ==X====== adresse høy ==========X==
-AD7:0  ==X adr lav X===== data ut =====X==   (skriv)
-/WR    ‾‾‾‾‾‾‾‾‾‾\______________/‾‾‾‾‾‾‾    (enheten låser data på stigende flanke)
-AD7:0  ==X adr lav X--- Z ---X= data inn =X  (les)
-/RD    ‾‾‾‾‾‾‾‾‾‾\______________/‾‾‾‾‾‾‾    (MCU leser på stigende flanke)
-```
+| Signal | T1 | T2 | T3 | T4 |
+| --- | --- | --- | --- | --- |
+| ALE | går høy midt i T1 | faller midt i T2, og latchen låser A7:0 | lav | lav (ny puls bare hvis neste instruksjon også går mot RAM) |
+| A15:8 | forrige adresse | adresse | adresse | adresse |
+| AD7:0, skriving | forrige data | lav adresse, så kort udefinert | data | data |
+| /WR | høy | høy | lav | går høy i starten av T4 |
+| AD7:0, lesing | – | lav adresse, så slippes bussen (høy-Z) | enheten legger ut data | data holdes til /RD går høy |
+| /RD | høy | høy | lav | går høy i starten av T4, og MCU-en leser data |
 
-⚠️ Usikker: Den nøyaktige plasseringen av flankene i T1–T4 står i en figur i LL2 og i databladet («External Memory Interface»), som jeg ikke har tolket i detalj. Hovedrekkefølgen er sikker: adresse og ALE, så data og strobe.
+Rekkefølgen er altså: adresse ut og ALE, latch låser, så strobe (/WR eller /RD) i T3. Wait states (SRWn1/SRWn0) forlenger syklusen for trege enheter. Med bus keeper (XMBK = 1) holder AD7:0 siste verdi i stedet for å flyte.
 
 **Wait states**: Ekstra klokkesykluser på bussen for trege minner og I/O-enheter. Det var et sant/usant-utsagn i 2022 og 2023. ATmega162 har fire valg per sektor, satt med SRWn1:0:
 
@@ -126,14 +124,12 @@ A15 A14 A13
 
 | Oppgave | Gitt | Svar (fra LF) |
 | --- | --- | --- |
-| 2025 Q2 (6 p) | 12-bit buss (JTAG). Logikken er en figur. LF: SRAM når A11 = 1, I/O når A11:A9 = 011 | I/O 512 B fra 0x600, SRAM 2048 B fra 0x800. Utilgjengelig 0x500–0x5FF = 256 B |
+| 2025 Q2 (6 p) | 12-bit buss (JTAG). CS_IO = /A11·A10·A9; CS_RAM = A11 | I/O 512 B fra 0x600, SRAM 2048 B fra 0x800. Utilgjengelig 0x500–0x5FF = 256 B |
 | 2024 Q1 (6 p) | CS_SRAM = A15; CS_CAN = /A15·A14·A13; CS_IMU = /A15·A14·/A13 | se eksempelet over. «Reserved» 0x0000–0x3FFF (16 kB). LF godtok også 0x0000–0x04FF (1 kB) |
 | 2023 Q3 (6 p) | CS_SRAM = A15; CS_ADC = /A15·/A14·A13; CS_LCD = /A15·A14 | AVR reservert/fri 0x0000–0x1FFF (8 kB), ADC 0x2000–0x3FFF (8 kB), LCD 0x4000–0x7FFF (16 kB), SRAM 0x8000–0xFFFF (32 kB) |
-| 2022 Q5 (6 p) | logikk i figur | reservert/fri 0x0000–0x3FFF (16 kB), ADC 0x4000–0x7FFF (16 kB), SRAM 0x8000–0xFFFF (32 kB) |
+| 2022 Q5 (6 p) | A15 gjennom en inverter gir /SRAM (SRAM når A15 = 1). NAND av /A15 og A14 gir /ADC (ADC når A15 = 0 og A14 = 1) | reservert/fri 0x0000–0x3FFF (16 kB), ADC 0x4000–0x7FFF (16 kB), SRAM 0x8000–0xFFFF (32 kB) |
 | 2021 P2b | 32 kB SRAM + SJA1000 CAN, færrest mulig adressesignaler | Reservert 0x0000–0x3FFF, CAN 0x4000–0x7FFF, SRAM 0x8000–0xFFFF. Aktiv lav: /CS_SRAM = /A15, /CS_CAN = /(/A15·A14). LF godtok også bare A15 *med forklaring* |
 | Lab | 12-bit buss, ADC + SRAM | ADC 0x1000–0x17FF, SRAM 0x1800–0x1FFF (A11 alene). Frivillig: ADC 0x1000–0x13FF, SRAM 0x1400–0x1FFF (3 KiB) |
-
-⚠️ Usikker: Logikken i 2022 Q5 og 2025 Q2 er figurer jeg ikke har lest. Svarene er hentet fra LF-teksten.
 
 **Regneeksempel fra labmanualen**: Skriving av 0x51 til 0x183E gir 0x83E på den eksterne bussen fordi de 4 øverste bitene er maskert. ALE går høy, dekoderen aktiverer SRAM-ens CS, ALE går lav og latchen holder 0x3E. Deretter legges 0x51 på databussen, og /WR pulses.
 
@@ -149,13 +145,13 @@ A15 A14 A13
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `TTK4155 Lab Lecture 2.pdf` (seksjon «Exercise 2», lysbilde ca. 7–18)
 - Labmanual 6.1.5 kap. 3.2 (s. 29–33)
-- Eksamen 2021 P2b, 2022 Q4–Q5, 2023 Q3, 2024 Q1, 2025 Q2 med LF
+- Eksamen 2021 P2b, 2022 Q4–Q5, 2023 Q3, 2024 Q1, 2025 Q2 med LF (logikkfigurene i 2022 Q5 og 2025 Q2 er lest i LF-PDF-ene)
 - Catsoulis kap. 15 (via leselista: «studer AVR-eksempelet med minnekart og ekstern buss»)
-- ATmega162-databladet (s. 26–32)
+- ATmega162-databladet (s. 26–32, figur 13 s. 28)
 - `SRAM IDT_7164SL.pdf`
 - `Latch_sn74als573c.pdf`
 - `sram_test.c`
