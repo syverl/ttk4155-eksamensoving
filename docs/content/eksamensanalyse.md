@@ -69,4 +69,4 @@
 - **Fastpunkt** i 16 bit flyter over. Bruk int32_t og multipliser før du dividerer.
 - **Flervalg**: Gjett ikke når det kan gi minuspoeng, slik det var i 2023.
 
-⚠️ Usikker: For nedtrekkslister og avkryssing i 2022–2024 viser løsningsforslagene alle alternativene, men markerer det riktige valget bare grafisk. Svar jeg oppgir på slike oppgaver, er regnet ut av meg og merket.
+For nedtrekkslister og avkryssing viser løsningsforslagene alle alternativene og markerer det riktige med grønn tekst eller grønn hake. Alle svarene i kompendiet er sjekket mot disse markeringene i LF-PDF-ene for 2022–2025.
