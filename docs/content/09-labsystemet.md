@@ -93,15 +93,21 @@ joystick_t io_les_joystick(void)
 
 ## Blokkdiagrammene på eksamen
 
-**Node 1.** LF 2025 Q4 plasserer: ATMEGA162, LM7805, CAN CONTR(OLLER), CAN TRANC(EIVER), MAX233, LATCH, SRAM, ADC, CS LOGIC, JOYSTICK, OLED display, AVR 128DA64 og BUTTONS. LF 2024 og 2023 hadde samme sett uten AVR128DA64 og knapper.
+**Node 1** (LF 2025 Q4, alle etiketter avhuket):
 
-Distraktorer for node 1 (ikke i fasiten): ATSAM3X8E, SOLENOID, FLASH, EEPROM, SPI CONTROLLER, SERVO, DAC, CAN FILTER, JTAG, UART og ENCODER.
+- *Breadboard*: PWR → **LM7805** → 5 V. **CAN CONTROLLER** ↔ **CAN TRANCEIVER** ↔ CAN-bussen, og CAN-kontrolleren henger på **ATMEGA162** via SPI. **MAX233** sitter mellom ATmega162 og RS232. Under ATmega162 sitter **LATCH**, **CS LOGIC**, **SRAM** og **ADC**.
+- *IO-kortet*: **JOYSTICK** (til ADC-en), **BUTTONS**, **AVR 128DA64** og **OLED display**. Touch-blokken var ferdig merket. SPI-linjen fra ATmega162 går også ned til AVR128DA64 og OLED.
+- LF 2024 Q3 hadde samme oppsett, men med «USB multifunction board» i stedet for IO-kortet, og bare JOYSTICK og OLED der (ingen AVR128DA64 eller knapper).
+- Distraktorer for node 1: ATSAM3X8E, SOLENOID, FLASH, EEPROM, SPI CONTROLLER, SERVO, DAC, CAN FILTER, JTAG, UART og ENCODER.
 
-**Node 2.** LF 2025 Q5 plasserer: CAN TRANC(EIVER), MOTOR DRIV(ER), ENCODER C(ONNECTOR), SERVO CONN(ECTOR), ATSAM3X8E, ATMEGA16U2, QUAD. SIGNAL, PWM SIG(NAL) og PWM+D(IR SIGNAL). LF 2024 Q4 viser også CAN TRANCE, MOTOR DRIV, ENCODER CO, SERVO CONN, ATSAM3X8E og ATMEGA16U2.
+**Node 2** (LF 2025 Q5, alle etiketter avhuket):
 
-Distraktorer for node 2: ATMEGA162, CAN CONTROLLER (eksternt), DAC, ADC, UART, OPAMP, RELAY, DISPLAY, RESISTOR, DIODE og FIR.
+- *Skjoldet*: **CAN TRANCEIVER** ↔ ATSAM3X8E og ut på CAN-bussen. ATSAM → **PWM+DIR SIGNAL** → **MOTOR DRIVER** → motor/enkoder. Motor/enkoder → **QUAD. SIGNAL** → **ENCODER CONNECTOR** → ATSAM. ATSAM → **PWM SIGNAL** → **SERVO CONNECTOR** → servo. IR-sensoren går rett til ATSAM, og ATSAM styrer solenoiden.
+- *Arduino Due*: **ATSAM3X8E** ← **ATMEGA16U2** ↔ USB.
+- LF 2024 Q4 avhuket CAN TRANCEIVER, MOTOR DRIVER, ENCODER CONNECTOR, SERVO CONNECTOR, ATSAM3X8E og ATMEGA16U2. DRV8251A sto i etikettlista uten å være riktig plassering.
+- Distraktorer for node 2: ATMEGA162, CAN CONTROLLER (ekstern), DAC, ADC, UART, OPAMP, RELAY, DISPLAY, RESISTOR, DIODE, FIR, STOP SIGNAL, SPI, RX/TX, CAPTURE SIGNAL og ANALOG SIGNAL.
 
-⚠️ Usikker: Plasseringen i selve figuren har jeg ikke sett. Listene er etikettene som står i LF-teksten for hvert år. ReadMe advarer om at gamle lab-spørsmål kan være utdaterte fordi labben er endret. 2023 node 2 hadde blant annet LEVEL CONV og BLUETOOTH, som ikke er i dagens lab.
+ReadMe advarer om at gamle lab-spørsmål kan være utdaterte fordi labben er endret. Node 2 i 2023 hadde for eksempel LEVEL CONVERTERS og BLUETOOTH, som ikke er med i dagens lab.
 
 ## Vanlige feil
 
@@ -111,14 +117,14 @@ Distraktorer for node 2: ATMEGA162, CAN CONTROLLER (eksternt), DAC, ADC, UART, O
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `TTK4155 Lab Lecture 1.pdf`–`4.pdf`
 - Labmanual 6.1.5 (kap. 1 og 3, s. 7–51)
-- Eksamen 2022–2025 (lab-blokkdiagrammer) med LF
+- Eksamen 2022–2025 (lab-blokkdiagrammer) med LF. Plasseringene er lest i figurene i `LF_byggern_h24.pdf` (Q3–Q4) og `TTK4155_Exam_Dec2025_Solution_comments.pdf` (Q4–Q5)
 - Leselista s. 3 («labprosjektet er pensum»)
 - Utstyrslista
-- IO-kortet og motorskjoldet på itk.ntnu.no (v26)
+- IO-kortet og motorskjoldet på itk.ntnu.no
 - `lab-schedule.png`
 - `oled_controller_SSD1309.pdf`
 - `oled_mcot128064h1v-wm_w_init_example.pdf`
