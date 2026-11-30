@@ -1,20 +1,16 @@
 # 04 Avbrudd, timere, PWM og scheduling
 
-**Kilder:** `Lecture_5_Sep11.pdf` (lysbilde 9–15), `Lecture_6_Sep23.pdf` (lysbilde 3–10), `TTK4155 Lab Lecture 2.pdf` (klokke til ADC, kort om T/C), `TTK4155 Lab Lecture 4.pdf` (PWM og servo), labmanual 2.2.5 (s. 19–21), eksamen 2021–2025 med LF (se tabellene), `Microcontroller ATmega162.pdf` (s. 14, 57, 85, 102, 109, 130–132, 149–156).
-
 > Dette er det viktigste kapittelet. Timer + ISR + hovedløkke har vært med i designcasen hvert år 2021–2025.
 
 ## Polling og avbrudd
 
-Labmanual s. 19–20, L5 lysbilde 10:
-
 - **Polling** (busy waiting): CPU-en sjekker et statusbit gang på gang. Det er enkelt, men sløser CPU-tid og kan bli for tregt med mange hendelser. Det må brukes med forsiktighet i sanntidssystemer (2022 Q6).
-- **Avbrudd** (interrupt): Maskinvaren avbryter programmet, lagrer tilstanden og hopper via vektortabellen til en **ISR**. Etterpå fortsetter programmet der det slapp. Fordelene er rask respons, effektiv håndtering av asynkrone hendelser, energisparing og prioritering (L5 lysbilde 10).
+- **Avbrudd** (interrupt): Maskinvaren avbryter programmet, lagrer tilstanden og hopper via vektortabellen til en **ISR**. Etterpå fortsetter programmet der det slapp. Fordelene er rask respons, effektiv håndtering av asynkrone hendelser, energisparing og prioritering.
 - **Vektoriserte avbrudd**: Avbruddskilden oppgir identiteten sin, og adressen hentes fra tabellen. **Pollede avbrudd**: CPU-en må finne kilden selv. Også vektoriserte avbrudd har latens, fordi tilstand må lagres (2022 Q6: «zero latency» er usant).
-- På AVR er andre avbrudd sperret mens en ISR kjører, og `sei()`/`cli()` slår avbrudd globalt på og av. På SAM brukes `__enable_irq()`/`__disable_irq()` (labmanual s. 20).
-- **Prioritet**: Jo lavere vektoradresse, desto høyere prioritet. RESET har høyest prioritet, og deretter kommer INT0 (ATmega162-databladet s. 14). LF 2022 sier at utsagnet «eksterne avbrudd har høyest prioritet» kan argumenteres begge veier, fordi det kommer an på om RESET regnes som et avbrudd.
+- På AVR er andre avbrudd sperret mens en ISR kjører, og `sei()`/`cli()` slår avbrudd globalt på og av. På SAM brukes `__enable_irq()`/`__disable_irq()`.
+- **Prioritet**: Jo lavere vektoradresse, desto høyere prioritet. RESET har høyest prioritet, og deretter kommer INT0. LF 2022 sier at utsagnet «eksterne avbrudd har høyest prioritet» kan argumenteres begge veier, fordi det kommer an på om RESET regnes som et avbrudd.
 
-**ISR-designregler** (L5 lysbilde 11 «ISR code should be fast!», LF 2023–2025):
+**ISR-designregler** («ISR code should be fast!»):
 
 1. Hold ISR-en kort: les tidsstempel eller register, sett et flagg og gå ut.
 2. Tungt arbeid gjøres i hovedløkken: display, CAN-sending, flyttall, printf.
@@ -24,8 +20,6 @@ Labmanual s. 19–20, L5 lysbilde 10:
 
 ## Timerne på ATmega162
 
-L5 lysbilde 9 og 12–14, oppgavetekst 2021 (figur 1-tekst), LF 2021–2025:
-
 | Timer | Bredde | Prescalere N | Spesielt |
 | --- | --- | --- | --- |
 | T/C0 | 8 bit | 1, 8, 64, 256, 1024 | OC0, TOV0. Registre TCCR0, TCNT0, OCR0, TIMSK/TIFR |
@@ -33,7 +27,7 @@ L5 lysbilde 9 og 12–14, oppgavetekst 2021 (figur 1-tekst), LF 2021–2025:
 | T/C1 | 16 bit | 1, 8, 64, 256, 1024 + ekstern klokke på T1-pinnen | OC1A/OC1B, input capture ICP1 (PE0), ICR1. Avbrudd i TIMSK/TIFR |
 | T/C3 | 16 bit | 1, 8, 16, 32, 64, 256, 1024. Ingen ekstern klokke | OC3A/OC3B, ICP3 (PD3). Avbrudd i **ETIMSK/ETIFR** |
 
-Prescalerlistene er bekreftet i ATmega162-databladet (tabell 51, 57, 58 og 64, s. 102, 132 og 151). Merk at T0 også kan klokkes eksternt fra T0-pinnen (PB0).
+Prescalerlistene er bekreftet i ATmega162-databladet. Merk at T0 også kan klokkes eksternt fra T0-pinnen (PB0).
 
 **Clock Select-bitene (CSn2:0)**:
 
@@ -48,7 +42,7 @@ Prescalerlistene er bekreftet i ATmega162-databladet (tabell 51, 57, 58 og 64, s
 | 110 | ekstern pinne, fallende flanke | /256 | **/16** |
 | 111 | ekstern pinne, stigende flanke | /1024 | **/32** |
 
-**Vektortabell** (utdrag fra tabell 24, s. 57). Rekkefølgen er også prioriteten:
+**Vektortabell**. Rekkefølgen er også prioriteten:
 
 | Nr. | Adresse | Kilde | Nr. | Adresse | Kilde |
 | --- | --- | --- | --- | --- | --- |
@@ -61,7 +55,7 @@ Prescalerlistene er bekreftet i ATmega162-databladet (tabell 51, 57, 58 og 64, s
 | 10 | 0x012 | TIMER3 OVF | 20 | 0x026 | USART0, RXC |
 | 11 | 0x014 | TIMER2 COMP | 27 | 0x034 | ANA_COMP |
 
-**Moduser for 16-bit timer** (WGMn3:0, tabell 56, s. 130):
+**Moduser for 16-bit timer** (WGMn3:0):
 
 | Modus | WGMn3:0 | Beskrivelse | TOP |
 | --- | --- | --- | --- |
@@ -75,9 +69,9 @@ Prescalerlistene er bekreftet i ATmega162-databladet (tabell 51, 57, 58 og 64, s
 
 WGMn1:0 ligger i TCCRnA og WGMn3:2 i TCCRnB. For 8-bit T0/T2 finnes Normal, Phase Correct PWM, CTC og Fast PWM (TOP = 0xFF eller OCR).
 
-**16-bitsregistre** (s. 109): TCNTn, OCRnA/B og ICRn leses og skrives som to byte gjennom ett felles TEMP-register per timer. Ved skriving skrives **høy byte først**, ved lesing leses **lav byte først**. C-kompilatoren gjør dette riktig, men hvis en ISR bruker de samme registrene mellom de to bytene, blir verdien feil. Derfor gjelder regelen om atomisk tilgang også her.
+**16-bitsregistre**: TCNTn, OCRnA/B og ICRn leses og skrives som to byte gjennom ett felles TEMP-register per timer. Ved skriving skrives **høy byte først**, ved lesing leses **lav byte først**. C-kompilatoren gjør dette riktig, men hvis en ISR bruker de samme registrene mellom de to bytene, blir verdien feil. Derfor gjelder regelen om atomisk tilgang også her.
 
-**Moduser** (L5 lysbilde 14, oppgavetekst 2021):
+**Moduser** (oppgavetekst 2021):
 
 - **Normal**: TCNT teller 0 → MAX og ruller over til 0, og da kommer TOV-avbruddet. Brukes til periodiske avbrudd, input capture og telling av eksterne pulser.
 - **CTC** (clear timer on compare match): TCNT nullstilles når den treffer OCRnA (eller ICRn). Gir compare-avbrudd (OCFnA) og kan toggle OCnA-pinnen.
@@ -105,9 +99,9 @@ $$
 | 2024 Q10 (12 p) | 2,62144 MHz, 10 Hz, T0 normal + TOV | N = 2 621 440/(256·10) = 1024. `TCCR0 = (1<<CS02)\|(1<<CS00)`, `TIMSK \|= (1<<TOIE0)`, `volatile uint8_t control_flag`, ISR setter flagget, main kaller `controlLight()`. Samme eksempel står i L5 lysbilde 15 |
 | 2023 Q12 (6 p) | 6,5536 MHz, N = 256, 50 Hz, T1 CTC | OCR1A = 6 553 600/(256·50) − 1 = 511 |
 | 2023 Q13 (10 p) | 4,194304 MHz, oppdater display 1 Hz, TOV1 | N = 64: 4 194 304/(64·65 536) = 1 Hz. Kall `updateDisplay()` i main via flagg, ikke i ISR |
-| 2022 Q13 (5 p) | T2 asynkron 32 768 Hz, normal, toggle OC2 1 Hz | `TCCR2 = 0b00010101`. Bitrekkefølgen er FOC2 WGM20 COM21 COM20 WGM21 CS22 CS21 CS20 (s. 149), så verdien gir COM20 = 1 (toggle) og CS22:0 = 101 → /128 (tabell 64). 32 768/(128·256) = 1 Hz overflow |
+| 2022 Q13 (5 p) | T2 asynkron 32 768 Hz, normal, toggle OC2 1 Hz | `TCCR2 = 0b00010101`. Bitrekkefølgen er FOC2 WGM20 COM21 COM20 WGM21 CS22 CS21 CS20, så verdien gir COM20 = 1 (toggle) og CS22:0 = 101 → /128. 32 768/(128·256) = 1 Hz overflow |
 | 2021 P1b | 4,194304 MHz, N = 8, 8-bit fast PWM-DAC, sagtann 1 s | 524 288/256 = 2048 Hz TOV. 256 trinn/s → `OCR1B++` hver 8. TOV |
-| L6 lysbilde 10 | 8 MHz, grunntakt 100 Hz | N = 64, OCR1A = 1249, oppgaver på 50 Hz og 10 Hz via tellere |
+| Forelesningseksempel | 8 MHz, grunntakt 100 Hz | N = 64, OCR1A = 1249, oppgaver på 50 Hz og 10 Hz via tellere |
 
 ## Mønster: periodisk oppgave med flagg (egen versjon)
 
@@ -157,16 +151,16 @@ int main(void)
 
 ## Eksterne avbrudd og analog komparator
 
-Databladet s. 85 (tabell 43 og 44): ISCn1:0 velger når INT0/INT1 utløser. 00 betyr lavt nivå, 01 enhver endring, 10 fallende flanke og 11 stigende flanke. INT2 kan bare være flanketrigget (ISC2). Etter at ISC2 er endret, bør flagget nullstilles før avbruddet slås på igjen.
+ISCn1:0 velger når INT0/INT1 utløser. 00 betyr lavt nivå, 01 enhver endring, 10 fallende flanke og 11 stigende flanke. INT2 kan bare være flanketrigget (ISC2). Etter at ISC2 er endret, bør flagget nullstilles før avbruddet slås på igjen.
 
-Den analoge komparatoren kan bruke den interne båndgapreferansen (ACBG i ACSR). Referansen trenger litt tid på å starte før komparatorutgangen kan brukes (s. 52). Det er relevant for LMT01-oppgaven (2023 Q15).
+Den analoge komparatoren kan bruke den interne båndgapreferansen (ACBG i ACSR). Referansen trenger litt tid på å starte før komparatorutgangen kan brukes. Det er relevant for LMT01-oppgaven (2023 Q15).
 
 ## Sanntid og enkel scheduling
 
-Uten operativsystem lager man en enkel «scheduler» med en timer som gir en fast grunntakt. Hver oppgave kjøres hvert n-te tikk (labmanual s. 20: «lightweight version of the traditional OS task scheduler», L6 lysbilde 10). LL2 anbefaler også å bruke timere som hendelsesplanlegger (les ADC, oppdater OLED, send meldinger), og avbrudd framfor polling.
+Uten operativsystem lager man en enkel «scheduler» med en timer som gir en fast grunntakt. Hver oppgave kjøres hvert n-te tikk. Labben anbefaler også å bruke timere som hendelsesplanlegger (les ADC, oppdater OLED, send meldinger), og avbrudd framfor polling.
 
 ```c
-/* Egen skisse: 100 Hz grunntakt, oppgaver på 50 Hz og 10 Hz (jf. L6 lysbilde 10) */
+/* Egen skisse: 100 Hz grunntakt, oppgaver på 50 Hz og 10 Hz */
 #define F_CPU 8000000UL
 #include <avr/io.h>
 #include <avr/interrupt.h>
@@ -186,7 +180,7 @@ void tikk_init(void) {                                     /* 8 MHz / 64 / 1250 
 }
 ```
 
-- **Hard sanntid**: En frist som ikke må brytes. **Myk sanntid**: Å bomme på fristen reduserer kvaliteten (L1 lysbilde 14, 17).
+- **Hard sanntid**: En frist som ikke må brytes. **Myk sanntid**: Å bomme på fristen reduserer kvaliteten.
 - **RTOS** kan være nyttig i komplekse industrielle styringer, men er ikke nødvendig for å møte harde sanntidskrav (eksamen 2022 Q1 og 2023 Q1).
 - **Jitter**: ISR-er som er korte og ikke-blokkerende, gir jevn timing (oppgaveteksten i 2025 Q13).
 
@@ -194,20 +188,18 @@ void tikk_init(void) {                                     /* 8 MHz / 64 / 1250 
 
 ## PWM
 
-LL4, labmanual s. 45, eksamen 2025 Q1, 2021 P1a:
-
 - **Duty cycle** D = pulsbredde/periode. **Snittspenning** V = V_pk·D. Eksempel fra 2025 Q1: 6 V, på 2 ms og av 10 ms gir 6·2/12 = **1 V**.
 - **PWM som analog spenning (DAC)**: Bruk et RC-lavpass eller tregheten i lasten, f.eks. en motor. **PWM-frekvensen må være mye høyere enn 1/tidskonstanten** i lasten (2025 Q1). Valget er et kompromiss mellom rippel og responstid. En spenningsfølger etter filteret gir høy inngangsimpedans og lav utgangsimpedans (LF 2021 P1a).
 - **8-bit DAC med T1** (2021 P1a): fast PWM 8-bit (TOP = 0x00FF) på OC1B. Da er V = OCR1B/TOP·5 V.
-- **Servo**: Posisjonen gis av **pulsbredden** (0,9–2,1 ms, 1,5 ms = midt, periode 20 ms / 50 Hz), ikke av duty cycle (LL4, labmanual s. 45, LF 2025 Q1). Mer i [kapittel 08](#/kapittel/08-motorstyring-pid).
+- **Servo**: Posisjonen gis av **pulsbredden** (0,9–2,1 ms, 1,5 ms = midt, periode 20 ms / 50 Hz), ikke av duty cycle (LF 2025 Q1). Mer i [kapittel 08](#/kapittel/08-motorstyring-pid).
 - **Fast PWM med variabel TOP** (2022 Q17, 2021 P2d): modus 15, TOP = OCR1A gir frekvensen, og OCR1B gir pulsbredden. Ved 12,8 MHz og N = 8 er tikket 0,625 µs. OCR1A = 31 999 gir 50 Hz, og OCR1B = 2399 gir 1,5 ms. Ved 8 MHz og N = 8 er tikket 1 µs, så OCR1A = 19 999 og 1500 µs gir OCR1B = 1500 (LF 2021).
-- **Lys-PWM** (2024 Q12): Timer3 i 10-bit fast PWM (TOP 0x3FF) gir 40 Hz med N = 64 (2 621 440/(64·1024) = 40). Utgangen er OC3A, som er **PD4** (pinnelisten i databladet s. 2), altså `DDRD |= (1<<DDD4)`. Distraktoren `DDRB |= (1<<DDB4)` er PB4, som er OC3B.
+- **Lys-PWM** (2024 Q12): Timer3 i 10-bit fast PWM (TOP 0x3FF) gir 40 Hz med N = 64 (2 621 440/(64·1024) = 40). Utgangen er OC3A, som er **PD4**, altså `DDRD |= (1<<DDD4)`. Distraktoren `DDRB |= (1<<DDB4)` er PB4, som er OC3B.
 
 ## Input capture og pulsmåling
 
 Dette tas med i designcasen hvert år: 2025 MAX6666, 2024 TSL235, 2023 strømningsmåler/LMT01, 2022 servo-tilbakemelding og 2021 LiDAR.
 
-Ved en flanke på ICPn kopierer maskinvaren TCNTn til **ICRn** og setter ICFn (avbrudd `TIMERn_CAPT_vect`). **ICESn** velger flanke (1 = stigende, 0 = fallende), og **ICNCn** slår på støyfilteret. Filteret krever fire like sampler på rad og forsinker fangsten med fire klokkesykluser (databladet s. 131). ICP1 er PE0 og ICP3 er PD3. Ved å bytte ICES i ISR-en kan du måle både høy- og lavtid. Differansen mellom to fangster regnes med **unsigned** aritmetikk, som automatisk tåler én overflyt.
+Ved en flanke på ICPn kopierer maskinvaren TCNTn til **ICRn** og setter ICFn (avbrudd `TIMERn_CAPT_vect`). **ICESn** velger flanke (1 = stigende, 0 = fallende), og **ICNCn** slår på støyfilteret. Filteret krever fire like sampler på rad og forsinker fangsten med fire klokkesykluser. ICP1 er PE0 og ICP3 er PD3. Ved å bytte ICES i ISR-en kan du måle både høy- og lavtid. Differansen mellom to fangster regnes med **unsigned** aritmetikk, som automatisk tåler én overflyt.
 
 **Oppløsningskrav** (2025 Q12): Høyperioden er nominelt 10 ms og skal måles med 11 bit (2048 trinn). Det gir t_tikk = 10 ms/2048 ≈ 4,88 µs, så N = 6,5536 MHz · 4,88 µs = **32**. Det er en gyldig prescaler for Timer3.
 
@@ -268,7 +260,7 @@ int16_t MAX6666_Read(void)              /* °C * 100, f.eks. -2456 = -24,56 °C 
 }
 ```
 
-`CS32:0 = 111` gir /32 for Timer3 (tabell 58 i databladet). Timer3 har også /16 (110), noe T1 ikke har.
+`CS32:0 = 111` gir /32 for Timer3. Timer3 har også /16 (110), noe T1 ikke har.
 
 **Andre måter å måle på**:
 
@@ -297,3 +289,15 @@ int16_t MAX6666_Read(void)              /* °C * 100, f.eks. -2456 = -24,56 °C 
 - Å glemme å bytte ICES etter hver fangst, eller å trekke fra i feil rekkefølge.
 - Å regne fastpunkt i 16 bit: 40 000·t₁ flyter over. Bruk 32 bit og multipliser før du dividerer.
 - Servo: å styre på duty cycle i stedet for pulsbredde.
+
+## Kilder
+
+Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+
+- `Lecture_5_Sep11.pdf` (lysbilde 9–15)
+- `Lecture_6_Sep23.pdf` (lysbilde 3–10)
+- `TTK4155 Lab Lecture 2.pdf` (klokke til ADC, kort om T/C)
+- `TTK4155 Lab Lecture 4.pdf` (PWM og servo)
+- Labmanual 2.2.5 (s. 19–21)
+- Eksamen 2021–2025 med LF (se tabellene)
+- `Microcontroller ATmega162.pdf` (s. 14, 57, 85, 102, 109, 130–132, 149–156)
