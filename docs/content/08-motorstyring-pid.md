@@ -15,7 +15,7 @@
 - **Phase/enable**-styring: ENABLE får PWM (fart, der duty cycle bestemmer farten), og PHASE/DIR gir retning. Motoren virker selv som lavpassfilter.
 - A3959: opptil ±3 A og 50 V, intern strømbegrensning med fast av-tid, valgbar langsom, rask eller blandet decay, SLEEP-inngang og termisk vern.
 
-**Motorskjoldet på node 2.** ⚠️ Usikker: Skjemaet i Canvas (datert 2024) viser **A3959**. Dokumentasjonen for 2026-versjonen (v26) på itk.ntnu.no beskriver derimot **DRV8871** med en NOR-port som gjør PWM + retning om til de to inngangene driveren trenger. Hvilken driver som sitter på ditt kort, kommer an på versjonen. Styringen fra ATSAM er den samme:
+**Motorskjoldet på node 2.** Den gjeldende dokumentasjonen for motorskjoldet på itk.ntnu.no (lenket fra lab-nettsiden) beskriver **DRV8871** med en NOR-port som gjør PWM + retning om til de to PWM-inngangene driveren har. Skjemaet `arduino_due_shield.pdf` i Canvas er datert 2024 og viser **A3959**, altså en eldre versjon av skjoldet. Styringen fra ATSAM er den samme:
 
 | Signal | Arduino-pinne | ATSAM3X8E | Merknad |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 | CANRX0 / CANTX0 | D68 / D69 | CAN0 | via MCP2562 |
 
 - Motoren får **9–12 V** på bananpluggene. En buck-omformer (AP64502) lager 8,3 V til servoen.
-- DRV8871 på v26-skjoldet har strømgrense satt til 1,9 A og er koblet for **fast decay** («coast»). Dokumentasjonen sier at dette er valgt med vilje: med slow decay ville motoren bremse av seg selv, og PID-regulatoren ville knapt hatt bruk for I- og D-leddet.
+- DRV8871 på det nåværende skjoldet har strømgrense satt til 1,9 A og er koblet for **fast decay** («coast»). Dokumentasjonen sier at dette er valgt med vilje: med slow decay ville motoren bremse av seg selv, og PID-regulatoren ville knapt hatt bruk for I- og D-leddet.
 - En **H-bro** lar strømmen gå begge veier gjennom motoren. Et diagonalt par brytere driver motoren i én retning, og to brytere på samme side må aldri lede samtidig (kortslutning). Motoren er induktiv, så strømmen må få et sted å gå når bryterne åpnes. Det er dette decay-modusene handler om.
 
 **Solenoid**:
@@ -97,7 +97,7 @@ float pi_steg(pi_t *r, float referanse, float maling)
 | Oppgave | Kort svar |
 | --- | --- |
 | 2025 Q10 (5 p) | 100 Hz PID på 8 MHz: T1 CTC med N = 8 og OCR1A = 9999. Hvorfor timer: «I- og D-leddet bygger matematisk på et konstant tidssteg» (LF) |
-| 2024 Q12 (16 p) | Lyskilde med PI: Timer3 10-bit fast PWM på 40 Hz (N = 64). error = REFLIGHT − light, errorsum += error, u = Kp·error + T·Ki·errorsum, OCR3A = 0x3FF·u/100. Hvorfor timer: «I-leddet avhenger av kjent oppdateringsrate». ⚠️ Usikker: mine valg fra nedtrekkslistene |
+| 2024 Q12 (16 p) | Lyskilde med PI: Timer3 10-bit fast PWM på 40 Hz (N = 64). error = REFLIGHT − light, errorsum += error, u = Kp·error + T·Ki·errorsum, OCR3A = 0x3FF·u/100. Hvorfor timer: «I-leddet avhenger av kjent oppdateringsrate». Resten av fasiten: `DDRD |= (1<<DDD4)` (OC3A), `TCCR3A = (1<<WGM30)|(1<<WGM31)|(1<<COM3A1)`, `TCCR3B = (1<<WGM32)|(1<<CS31)|(1<<CS30)`. Alt er bekreftet mot nedtrekksfasiten i LF |
 | 2022 Q17 (20 p) | Servodriver på 12,8 MHz med T1 og N = 8: fast PWM modus 15, OCR1A = 31 999 (50 Hz) og OCR1B 2047–2751 (stopp 2399). ICP1 med støyfilter, bytte av flanke, tilbakemelding regnet om til vinkel. Midtstilling: kjør mot 180° og stopp i et dødbånd |
 | 2022 Q18 (10 p) | PI på 50 Hz i TOV1: error = ref − målt, sum += error, u = Kp·e + Ki·sum med Ki = Kp·T/Ti. ref_angle er `volatile` (oppdateres fra CAN) |
 | 2021 P2d | Skanning over 150° (105°–255°): T1 fast PWM, OCR1A = 19 999 (8 MHz/8, 50 Hz), snu retning ved grensene i TOV-ISR-en |
@@ -119,14 +119,14 @@ float pi_steg(pi_t *r, float referanse, float maling)
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `TTK4155 Lab Lecture 4.pdf` (servo, enkoder, A3959, posisjonsregulator, solenoid)
 - Labmanual 3.7–3.8 (s. 45–50)
-- Eksamen 2025 Q10, 2024 Q12, 2022 Q17–Q18, 2021 P2d med LF
+- Eksamen 2025 Q10, 2024 Q12, 2022 Q17–Q18, 2021 P2d med LF (nedtrekksfasiten i 2024 Q12 er lest i `LF_byggern_h24.pdf`)
 - Catsoulis kap. 13 (via leselista: «motorstyring – PWM, H-bro, enkodere – svært relevant»)
 - `A3959-Datasheet.pdf`
 - `arduino_due_shield.pdf` (skjema datert 20.9.2024)
-- Dokumentasjonen for motorskjoldet på itk.ntnu.no (v26)
+- Dokumentasjonen for motorskjoldet på itk.ntnu.no (DRV8871, NOR-port, strømgrense 1,9 A)
 - `encoder_re30e.pdf`
 - `Transistor MPSA56.pdf`
