@@ -1,4 +1,13 @@
-# 08 Motorstyring og PID-regulering
+# T08 Motorstyring og PID-regulering
+
+> [!mal] Læringsmål
+> - Styre servo med pulsbredde og DC-motor med H-bro (PWM og retning)
+> - Forklare kvadraturenkoderen og hvordan den leses med en teller
+> - Diskretisere en PID-regulator og forklare hvorfor samplingtiden må være fast
+> - Forklare integratoroppvikling og hvordan den begrenses
+
+> [!eksamen] Middels prioritet
+> PI/PID og diskretisering har kommet i 2022, 2024 og 2025 (5–10 p), og servo/PWM i flere designcaser.
 
 ## Aktuatorer
 
@@ -116,6 +125,13 @@ float pi_steg(pi_t *r, float referanse, float maling)
 - Å glemme metning, slik at servoen får pulser utenfor 0,9–2,1 ms eller PWM-verdien overstiger TOP.
 - Å mangle anti-windup, slik at regulatoren svinger og overskyter lenge etter metning.
 - Å glemme diode over relé/solenoid.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - Servo: 50 Hz, pulsbredden gir posisjonen (1,5 ms = midten, 0,9–2,1 ms i labben).
+> - Diskret PID: u = Kp·e + T·Ki·Σe + (Kd/T)·(e − e_forrige).
+> - Kjør regulatoren fra et timeravbrudd, fordi I- og D-leddet bygger på at T er kjent og konstant.
+> - Begrens integralet og pådraget mot windup.
+> - Kvadraturenkoder: to kanaler 90° forskjøvet gir både antall pulser og retning.
 
 ## Kilder
 
