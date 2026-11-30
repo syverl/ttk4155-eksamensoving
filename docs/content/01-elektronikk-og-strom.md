@@ -1,21 +1,19 @@
 # 01 Elektronikk og strømforsyning
 
-**Kilder:** `Lecture_2_Aug21.pdf` (lysbilde 1–7), `Lecture_3_Aug26.pdf` (lysbilde 1–8), `Lecture_4_Sep02.pdf` (lysbilde 1–23), `Lecture_5_Sep11.pdf` (lysbilde 1), `Linear_Reg.pdf` (s. 1–10), `Switching_Reg.pdf` (s. 30–40), Catsoulis kap. 4–5 (via leselista, boka ligger ikke i Canvas), `atmel-2521-avr-hardware-design-considerations_applicationnote_avr042.pdf` (AVR042, også i eldre versjon), `Voltage Regulator MC7805.pdf`, `RS232 Tranceiver MAX233(1).pdf`.
-
 ## Kretsgrunnlag
 
 Lysbildene i L2 og L3 er for det meste figurer. Her står temaene de lister opp, og det som står i teksten.
 
-- **Jording** og **avkoblingskondensatorer** (decoupling capacitors). Anbefalingen i L3 lysbilde 4 (etter T. Williams):
+- **Jording** og **avkoblingskondensatorer** (decoupling capacitors). Anbefalingen (etter T. Williams):
   - én 22 µF bulk-kondensator per kort
   - én 1 µF tantal per 10 SSI/MSI-kretser eller per 2–3 LSI-kretser
   - én 10–100 nF keramisk per forsyningspinne på LSI
   - én 10–100 nF per oktal MSI-krets eller per 4 SSI-kretser
-- **Pull-up-motstand**: AVR har programmerbar intern pull-up på innganger (L3 lysbilde 5–6). Labmanual s. 17: når pinnen er inngang og PORTx-biten er 1, er pull-up aktiv.
-- **Open collector/drain**: Utgangen kan bare trekke linjen lavt, og en ekstern pull-up gir høyt nivå. Flere slike utganger på én linje gir **wired-AND** (linjen er lav hvis én trekker). Det er grunnlaget for I2C og en god modell for CANs dominante og recessive nivå. Eksempel: induktiv nærhetssensor med open collector-utgang for turtallsmåling (L3 lysbilde 7).
-- **Source/sink**: Om en pinne leverer strøm ut (source) eller tar strøm inn (sink). Det har betydning når en LED drives fra en MCU (L3 lysbilde 8, «eksempel fra en eksamen», detaljene står i en figur).
+- **Pull-up-motstand**: AVR har programmerbar intern pull-up på innganger. Når pinnen er inngang og PORTx-biten er 1, er pull-up aktiv.
+- **Open collector/drain**: Utgangen kan bare trekke linjen lavt, og en ekstern pull-up gir høyt nivå. Flere slike utganger på én linje gir **wired-AND** (linjen er lav hvis én trekker). Det er grunnlaget for I2C og en god modell for CANs dominante og recessive nivå. Eksempel: induktiv nærhetssensor med open collector-utgang for turtallsmåling.
+- **Source/sink**: Om en pinne leverer strøm ut (source) eller tar strøm inn (sink). Det har betydning når en LED drives fra en MCU.
 - **Tri-state** (tre-tilstandslogikk): høy, lav eller høyimpedans. Det lar flere enheter dele en buss.
-- **Maskinvaredesign for AVR** (appnotat AVR042):
+- **Maskinvaredesign for AVR**:
   - Hver VCC/GND-pinnepar får sin egen avkobling. Den analoge forsyningen (AVCC) og AREF avkobles separat, typisk med 100 nF.
   - Har kretsen egen analog jord, kobles analog og digital jord sammen i ett punkt ved forsyningen.
   - **Reset**: RESET-pinnen har en intern pull-up, men den kan være for svak i støyfulle omgivelser, slik at kretsen resetter av seg selv. Anbefalt krets er en ekstern pull-up på ca. 4,7 kΩ til VCC og ca. 100 nF til jord, eventuelt med en diode.
@@ -23,9 +21,9 @@ Lysbildene i L2 og L3 er for det meste figurer. Her står temaene de lister opp,
 
 ## Strømforsyning
 
-En strømforsyning består av transformator, likeretter (full bro), glattekondensator og spenningsregulator (L4 lysbilde 4–5). Regulatoren skal gi en stabil og støyfri spenning med nok effekt, uavhengig av inngangsspenning og last.
+En strømforsyning består av transformator, likeretter (full bro), glattekondensator og spenningsregulator. Regulatoren skal gi en stabil og støyfri spenning med nok effekt, uavhengig av inngangsspenning og last.
 
-**Ytelsesmål** (L4 lysbilde 5). Begge skal helst være små.
+**Ytelsesmål**. Begge skal helst være små.
 
 $$
 \text{Line regulation} = 100\cdot\frac{\Delta V_{out}}{\Delta V_{in}}\ [\%]
@@ -37,25 +35,23 @@ Line og load regulation gjelder alle regulatorer, ikke bare lineære. Det var et
 
 ### Shuntregulator
 
-En zenerdiode parallelt med lasten og en seriemotstand foran. Den er enkel, men har dårlig virkningsgrad. Regulatoren ble tegnet på tavla (L4 lysbilde 8), så detaljene er ikke på lysbildene.
+En zenerdiode parallelt med lasten og en seriemotstand foran. Den er enkel, men har dårlig virkningsgrad.
 
 ### Lineær regulator
 
-`Linear_Reg.pdf` s. 2–3: En spenningsstyrt strømkilde (passtransistor) styres av en feilforsterker. Forsterkeren sammenligner en del av utgangsspenningen (fra deleren R1/R2) med en referansespenning Vref. **Transientrespons** er hvor raskt utgangen retter seg etter et lastsprang. Effekttapet er omtrent (Vin − Vout)·I_last.
+En spenningsstyrt strømkilde (passtransistor) styres av en feilforsterker. Forsterkeren sammenligner en del av utgangsspenningen (fra deleren R1/R2) med en referansespenning Vref. **Transientrespons** er hvor raskt utgangen retter seg etter et lastsprang. Effekttapet er omtrent (Vin − Vout)·I_last.
 
-**Dropout-spenning** er minste spenningsfall over regulatoren som gir regulering (`Linear_Reg.pdf` s. 4). Lavere dropout gir lavere tap og høyere virkningsgrad.
+**Dropout-spenning** er minste spenningsfall over regulatoren som gir regulering. Lavere dropout gir lavere tap og høyere virkningsgrad.
 
 | Type | Passelement | V_D(min) | Typisk dropout | Jordpinnestrøm | Best til |
 | --- | --- | --- | --- | --- | --- |
-| Standard (NPN, f.eks. 7805) | NPN Darlington + PNP | 2·V_BE + V_CE | 1,5–2,2 V (spesifisert 2,5–3 V). MC7805-databladet: typisk 2,0 V ved 1 A | lav (< 10 mA ved 1 A) | AC-drevet, V_in − V_out > 3 V |
+| Standard (NPN, f.eks. 7805) | NPN Darlington + PNP | 2·V_BE + V_CE | 1,5–2,2 V (spesifisert 2,5–3 V). MC7805: typisk 2,0 V ved 1 A | lav (< 10 mA ved 1 A) | AC-drevet, V_in − V_out > 3 V |
 | Quasi-LDO | NPN + PNP | V_BE + V_CE | ca. 0,9–1,5 V | lav (< 10 mA) | mellomting |
 | LDO | én PNP | V_CE(sat) | 0,7–0,8 V maks (typ. 0,6 V, ned til ca. 50 mV ved lav last) | høyest (f.eks. 28 mA ved 250 mA) | batteri |
 
-Kilde: `Linear_Reg.pdf` s. 4–7. **LDO dominerer batteridrevne systemer** fordi de utnytter batterispenningen bedre. Eksempel fra s. 8: et 6 V blybatteri går fra 6,3 V til 5,5 V, så en 5 V-utgang krever LDO. Ved mer enn 3 V fall er en standardregulator mer effektiv, fordi LDO-ens jordpinnestrøm koster.
+**LDO dominerer batteridrevne systemer** fordi de utnytter batterispenningen bedre. Eksempel: et 6 V blybatteri går fra 6,3 V til 5,5 V, så en 5 V-utgang krever LDO. Ved mer enn 3 V fall er en standardregulator mer effektiv, fordi LDO-ens jordpinnestrøm koster.
 
 ### Svitsjeregulatorer
-
-`Switching_Reg.pdf` s. 30–40, L4 lysbilde 14–23.
 
 **Grunnlag**: Spenningen over en spole er v = L·di/dt. Strømmen i en spole kan derfor ikke endres momentant, og rask endring gir høy spenning (induktivt spark). **PWM**: Pulser med toppverdi V_pk filtreres i et LC-filter.
 
@@ -63,11 +59,11 @@ $$
 V_{out} = V_{pk}\cdot\frac{T_{on}}{T}
 $$
 
-**Buck (ned)**: Bryteren kobler V_in til spolen. Når bryteren er lukket, øker spolestrømmen og lader C og lasten. Når den er åpen, holder spolen strømmen gående via dioden. DC-laststrømmen er snittet av spolestrømmen. Rippelstrømmen velges typisk til 20–30 % av DC. Driften kan være kontinuerlig eller diskontinuerlig (s. 34–35). Ideelt er V_out ≈ D·V_in.
+**Buck (ned)**: Bryteren kobler V_in til spolen. Når bryteren er lukket, øker spolestrømmen og lader C og lasten. Når den er åpen, holder spolen strømmen gående via dioden. DC-laststrømmen er snittet av spolestrømmen. Rippelstrømmen velges typisk til 20–30 % av DC. Driften kan være kontinuerlig eller diskontinuerlig. Ideelt er V_out ≈ D·V_in.
 
-**Boost (opp)**: Når bryteren er lukket, bygges strøm opp i spolen. Når den åpnes, svinger spoleenden positivt, dioden leder og C lades over V_in. Utgangsstrømmen er lavere enn inngangsstrømmen, og maks laststrøm er lavere enn bryterens strømgrense (s. 36).
+**Boost (opp)**: Når bryteren er lukket, bygges strøm opp i spolen. Når den åpnes, svinger spoleenden positivt, dioden leder og C lades over V_in. Utgangsstrømmen er lavere enn inngangsstrømmen, og maks laststrøm er lavere enn bryterens strømgrense.
 
-**Buck-boost (inverterende)** gir negativ utgang (s. 37). **Flyback** bruker transformator, kan gi flere utganger og tilbys med LDO-etterregulering (s. 38–39). Push-pull og halv/hel bro brukes ved høyere effekt.
+**Buck-boost (inverterende)** gir negativ utgang. **Flyback** bruker transformator, kan gi flere utganger og tilbys med LDO-etterregulering. Push-pull og halv/hel bro brukes ved høyere effekt.
 
 ```
 BUCK                                  BOOST
@@ -81,9 +77,9 @@ GND ----------+-------+---           GND ----------+---------+---
 (D: katode opp mot S/L-noden)
 ```
 
-**Charge pump** (L4 lysbilde 21): Bruker kondensatorer i stedet for spole og kan gjøre buck, boost og invertering. Den gir lav strøm (< 45 mA i eksempelet) og høy virkningsgrad (98 % i eksempelet). Et eksempel fra labben er MAX233, som dobler 5 V til +10 V og inverterer til −10 V for RS-232 uten ytre kondensatorer (se [kapittel 06](#/kapittel/06-serielle-busser)).
+**Charge pump**: Bruker kondensatorer i stedet for spole og kan gjøre buck, boost og invertering. Den gir lav strøm (< 45 mA i eksempelet) og høy virkningsgrad (98 % i eksempelet). Et eksempel fra labben er MAX233, som dobler 5 V til +10 V og inverterer til −10 V for RS-232 uten ytre kondensatorer (se [kapittel 06](#/kapittel/06-serielle-busser)).
 
-**Støy fra svitsjere** (L4 lysbilde 23): Utgangsrippel er typisk 10–100 mV ved f_PWM, og det kommer også rippel på forsyningen. Strømmen i spolene stråler støy. Kretser med svake signaler (< 100 µV) eller høy forsterkning må være ekstra forsiktige. Lineære regulatorer er enklere, billigere og mindre støyende, men mindre effektive.
+**Støy fra svitsjere**: Utgangsrippel er typisk 10–100 mV ved f_PWM, og det kommer også rippel på forsyningen. Strømmen i spolene stråler støy. Kretser med svake signaler (< 100 µV) eller høy forsterkning må være ekstra forsiktige. Lineære regulatorer er enklere, billigere og mindre støyende, men mindre effektive.
 
 ## Slik er det spurt om på eksamen
 
@@ -112,3 +108,18 @@ GND ----------+-------+---           GND ----------+---------+---
 - Å forveksle buck og boost i skjemaet. I buck sitter bryteren i serie med inngangen og dioden går til jord. I boost sitter spolen i serie med inngangen, bryteren går til jord og dioden går mot utgangen.
 - Å tro at LDO alltid er mest effektiv. Ved stort spenningsfall vinner en standardregulator på grunn av jordpinnestrømmen.
 - Å glemme at line og load regulation gjelder alle regulatortyper.
+
+## Kilder
+
+Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+
+- `Lecture_2_Aug21.pdf` (lysbilde 1–7)
+- `Lecture_3_Aug26.pdf` (lysbilde 1–8)
+- `Lecture_4_Sep02.pdf` (lysbilde 1–23)
+- `Lecture_5_Sep11.pdf` (lysbilde 1)
+- `Linear_Reg.pdf` (s. 1–10)
+- `Switching_Reg.pdf` (s. 30–40)
+- Catsoulis kap. 4–5 (via leselista, boka ligger ikke i Canvas)
+- `atmel-2521-avr-hardware-design-considerations_applicationnote_avr042.pdf` (AVR042, også i eldre versjon)
+- `Voltage Regulator MC7805.pdf`
+- `RS232 Tranceiver MAX233(1).pdf`
