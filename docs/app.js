@@ -1,6 +1,7 @@
 /* TTK4155 eksamensøving – enkel statisk app uten byggesteg.
  * Ruter (hash): #/  #/kapittel/<id>[/<anker>]  #/side/<navn>[/<anker>]  #/formelark
  *               #/plan  #/oppgaver  #/sok/<søkeord>   (#/kapittel/<id>/quiz = kapitteltesten)
+ *               #/arena  #/kode  #/eksamen  #/fremdrift   (øvingsdelen i ov.js)
  */
 (function () {
   'use strict';
@@ -181,7 +182,8 @@
     document.querySelectorAll('.sidemeny a').forEach(function (a) {
       var h = a.getAttribute('href');
       a.classList.toggle('aktiv', (rute === 'kapittel' && a.getAttribute('data-id') === id) ||
-        (rute === 'side' && h === '#/side/' + id) || (rute === 'formelark' && h === '#/formelark'));
+        (rute === 'side' && h === '#/side/' + id) || (rute === 'formelark' && h === '#/formelark') ||
+        (!!a.getAttribute('data-rute') && a.getAttribute('data-rute') === rute));
     });
   }
 
@@ -422,7 +424,8 @@
 
       vis('<section class="hero"><div class="hero-tekst"><h1 class="side-tittel hero-tittel">TTK4155 Byggern – eksamensøving</h1>' +
         '<p class="ingress">Egne oppsummeringer, øvingsplan, oppgavebank og kapitteltester. Hele pensum i ' + KAPITLER.length + ' kapitler, ' + oppg.length +
-        ' eksamensoppgaver fra 2021–2025 og ' + antSp + ' spørsmål i kapitteltestene.</p></div>' +
+        ' eksamensoppgaver fra 2021–2025 og ' + antSp + ' spørsmål i kapitteltestene.</p>' +
+        '<p class="knapperad hero-knapper"><a class="knapp knapp-primar" href="#/arena">Øv på oppgaver</a> <a class="knapp" href="#/eksamen">Ta en øvingseksamen</a> <a class="knapp" href="#/kode">Kodearena</a></p></div>' +
         '<ul class="hero-tall"><li id="plan-tekst"></li><li id="oppg-tekst"></li><li id="quiz-tekst"></li></ul></section>' +
         '<section class="kort mestring"><div class="mestring-topp"><h2>Mestringskart</h2><p>Hver rute er et kapittel. Fargen viser resultatet på kapitteltesten. Trykk på en rute for å lese.</p></div>' +
         '<div class="mk-rutenett">' + ruter + '</div>' +
@@ -430,7 +433,7 @@
         '<div class="tre-kol">' +
         '<section><h2>Fortsett å lese</h2>' + fortsett + '</section>' +
         '<section><h2>Øv der du er svakest</h2>' + svakest + '<p><a class="knapp" href="#/oppgaver">Oppgavebank</a></p></section>' +
-        '<section><h2>Snarveier</h2><p class="knapperad"><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/kapittel/00-oversikt">Start kompendiet</a> <a class="knapp" href="#/oppgaver">Oppgavebank</a> <a class="knapp" href="#/formelark">Formelark</a></p></section>' +
+        '<section><h2>Snarveier</h2><p class="knapperad"><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/kapittel/00-oversikt">Start kompendiet</a> <a class="knapp" href="#/oppgaver">Gamle eksamensoppgaver</a> <a class="knapp" href="#/formelark">Formelark</a></p></section>' +
         '</div>' +
         '<section class="kort dag' + (dag ? ' idag' : '') + '" id="dagens">' + dagHtml + '<p class="dag-bunn"><a href="#/plan">Se hele planen →</a></p></section>');
       function oppdater() {
@@ -614,6 +617,7 @@
     else if (d[0] === 'plan') { markerAktiv('plan'); p = visPlan(); }
     else if (d[0] === 'oppgaver') { markerAktiv('oppgaver'); p = visOppgaver(d[1] === 'id' ? d.slice(2).join('/') : null); }
     else if (d[0] === 'sok') { markerAktiv('sok'); p = visSok(d.slice(1).join('/')); }
+    else if (window.OVING && window.OVING.ruter[d[0]]) { markerAktiv(d[0]); p = window.OVING.ruter[d[0]](d); }
     else { markerAktiv(''); feil('Fant ikke siden «' + h + '».'); }
     if (p && p.catch) p.catch(feil);
   }
@@ -640,6 +644,11 @@
     location.hash = '#/sok/' + encodeURIComponent(q);
   });
 
+  // Hjelpere som øvingsdelen (ov.js) bruker
+  window.TTK = {
+    KAPITLER: KAPITLER, lager: lager, esc: esc, slug: slug, vis: vis, hent: hent, hentBuffret: hentBuffret,
+    rendreMarkdown: rendreMarkdown, etterbehandle: etterbehandle, mestringFarge: mestringFarge
+  };
   byggSidemeny();
   window.addEventListener('hashchange', ruter);
   ruter();
