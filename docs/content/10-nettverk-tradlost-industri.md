@@ -1,6 +1,13 @@
-# 10 Ethernet, trådløst, IoT og industrielle formater
+# T09 Ethernet, trådløst, IoT og industrielle formater
 
-> Disse temaene er pensum gjennom forelesningene. Jeg fant dem ikke i eksamenssettene 2021–2025. Les for forståelse, men bruk mindre tid her enn på kapittel 04 og 07.
+> [!mal] Læringsmål
+> - Forklare CSMA/CD og hvorfor svitsjet Ethernet ikke har kollisjoner
+> - Forklare ISM-bånd, spredt spektrum (DSSS og FHSS) og når de brukes
+> - Sammenligne Bluetooth/BLE, ZigBee, Wi-Fi og LoRaWAN
+> - Kjenne de vanligste industrielle datamaskinformatene
+
+> [!eksamen] Lav prioritet
+> Disse temaene er pensum gjennom forelesningene, men jeg fant dem ikke i eksamenssettene 2021–2025. Les for forståelse, og bruk mer tid på T04 og T07.
 
 ## Ethernet (LAN)
 
@@ -110,6 +117,13 @@ Jeg fant ingen oppgaver om disse temaene i eksamenssettene 2021–2025. Det er l
 - Å tro at Ethernet med CSMA/CD er deterministisk.
 - Å blande DSSS (Wi-Fi b, ZigBee) og FHSS (Bluetooth).
 - Å glemme at IR krever siktlinje.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - CSMA/CD gir ikke-deterministiske forsinkelser ved høy last. CAN har ikke-destruktiv arbitrering.
+> - Svitsjet Ethernet har ikke delt medium og derfor ingen kollisjoner.
+> - 868 MHz-båndet tillater maks 14 dBm og 1 % airtime.
+> - LoRaWAN: endenoder → gatewayer → nettverksserver → applikasjonsserver, med AES-kryptert nyttelast.
+> - Valg av trådløs teknologi bestemmes av rekkevidde, datarate, effekt, sikkerhet og kostnad.
 
 ## Kilder
 
