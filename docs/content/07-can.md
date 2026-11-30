@@ -92,7 +92,7 @@ Med 125 kbit/s og meldinger på 112 bit tar én melding 112/125 000 = 896 µs. P
 | 2023 Q11 (4 p) | A 0x0AB, B 0x0BC, C 0x0CD, D 0x0AF | **A D B C** |
 | 2022 Q16 (5 p) | A 0x1F1 (har allerede sendt 5 bit), B 0x10E, C 0x10F, D 0x0FF | **A D B C** |
 
-⚠️ Usikker: Rekkefølgene er regnet ut av meg etter regelen om laveste ID. LF viser bare alternativene og «se spesifikasjonen», uten markert svar i teksten.
+Alle fire rekkefølgene er avhuket som riktige i LF. LF 2025 begrunner med at mest dominant ID vinner.
 
 ## Bit stuffing og koding
 
@@ -116,7 +116,14 @@ Sendt:         0 0 0 0 0 [1] 1 1 1 1 1 → '1'-ene: stuff-bitet + 4 = 5 like →
 
 LF 2024 (forordet): Det ga halv uttelling å legge til 1 på alle posisjoner eller å flytte hele strømmen etter hver innsetting. Det ga **null poeng å glemme SOF når man fant første stuff-bit**.
 
-⚠️ Usikker: Selve rammebølgeformene i 2023 og 2024 er figurer jeg ikke har sett. Det samme gjelder fasiten for posisjonene. LF-teksten bekrefter bare at dominant er logisk 0.
+**Fasit fra LF** (bitene er nummerert fra 0, med SOF som bit 0):
+
+| Eksamen | Dominant tilstand | Spørsmålet | Fasit |
+| --- | --- | --- | --- |
+| 2024 Q8 (7 p) | B, logisk 0 | Posisjonene *etter* hvilke det settes inn stuff-bit | 4, 15 og 38 (ingen i 20–29, 40–49 og 50–59). Datafeltet er 11011010 |
+| 2023 Q10 (6 p) | A, logisk 0 | Posisjonen til *første* stuff-bit i hvert intervall | 5, 16, 26 og 43 (ingen i 30–39 og 50–59). ID-en er 00000010100 (0x014) |
+
+Les spørsmålet nøye: 2024 spør etter bitet stuff-bitet kommer *etter*, mens 2023 spør etter posisjonen stuff-bitet selv får.
 
 ## Feildeteksjon
 
@@ -185,7 +192,7 @@ CNF1–3 kan bare skrives i configuration mode.
 **Eget regneeksempel** (ikke fra labkoden, sjekk mot handout før bruk). Med 125 kbit/s og 16 TQ per bit blir TQ = 0,5 µs. Delingen SYNC 1 + PROP 2 + PS1 7 + PS2 6 gir 16 TQ med samplepunktet etter 10/16 = 62,5 %.
 - MCP2515 med 16 MHz krystall: 2(BRP+1)/16 MHz = 0,5 µs gir BRP = 3. Da blir CNF1 = 0x03 (SJW = 1 TQ), CNF2 = 0x80 | (6<<3) | 1 = **0xB1** og CNF3 = **0x05**.
 - ATSAM med MCK = 84 MHz: (BRP+1)/84 MHz = 0,5 µs gir BRP = 41, PROPAG = 1, PHASE1 = 6 og PHASE2 = 5.
-- ⚠️ Usikker: Databladet nevner at CAN-kontrollerne på lavhastighetsbroen kan klokkes med MCK/2 eller MCK/4. I labbens utdelte node 2-kode sier kommentaren «DIV = 1 (can clk = MCK/2)», men selve verdien er stående igjen som en oppgave til studentene. Sjekk hvilken klokke din egen kode setter før du regner. Med MCK/2 = 42 MHz og TQ = 0,5 µs blir BRP = 20.
+- **Hvilken klokke CAN-kontrolleren får**: Formelen over bruker MCK, men i PMC_PCR (databladet s. 566) er CAN0 og CAN1 de eneste periferiene som kan få delt klokke: DIV = 0 gir MCK, 1 gir MCK/2 og 2 gir MCK/4. Labbens node 2-kode regner med delt klokke (kommentaren «DIV = 1 (can clk = MCK/2)»), men lar selve verdien stå som oppgave til studentene. Med MCK/2 = 42 MHz og TQ = 0,5 µs blir BRP = 20. Med full MCK blir BRP = 41, som i eksempelet over. Sjekk hva din egen kode setter.
 
 ## MCP2515 i labben
 
@@ -257,7 +264,7 @@ Begrens hvor ofte det sendes CAN-meldinger med en timer.
 | 2022 | Q14–Q16 (5 p hver) | sant/usant om egenskaper, arbitrering med node i gang |
 | 2021 | P2a–c | SJA1000 (multiplekset buss, ALE/RD/WR/CS, INT) i designcasen |
 
-**Sant/usant fra 2022** (mine vurderinger fra spesifikasjonen, ⚠️ Usikker på fasit):
+**Sant/usant fra 2022 Q14–Q15** (fasit fra avkrysningen i LF):
 
 - «Error active-node må straks slutte å sende» – usant, det er normaltilstanden.
 - «Recessiv/dominant løser konflikter uten forsinkelse» – sant.
@@ -280,7 +287,7 @@ Begrens hvor ofte det sendes CAN-meldinger med en timer.
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `CAN_20B.pdf` (Bosch 1991, del B s. 40–68)
 - `Lecture_7_Sep25.pdf` (lysbilde 20–33)
@@ -288,12 +295,12 @@ Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merk
 - `Lecture_9_Oct16.pdf` (lysbilde 2–17)
 - `TTK4155 Lab Lecture 3.pdf` (CAN-seksjonen)
 - Labmanual 3.5–3.6 (s. 39–44)
-- Eksamen 2021–2025 med LF
+- Eksamen 2021–2025 med LF. Rammefigurer og avkrysning er lest i `TTK4155-suggested_solution-2022_comment.pdf` (Q14–Q16), `TTK4155-suggested-solution-autumn2023.pdf` (Q10–Q11), `LF_byggern_h24.pdf` (Q7–Q8) og `TTK4155_Exam_Dec2025_Solution_comments.pdf` (Q8)
 - Catsoulis kap. 12 (via leselista)
 - `CAN controller MCP2515.pdf`
 - `CAN transceiver MCP2551.pdf`
 - `AN228 A CAN physical layer discussion.pdf`
 - `AN713CAN_Basics.pdf`
-- ATSAM3X8E-databladet (kap. 40)
-- `mcp2515.h` og dokumentasjonen for motorskjoldet (itk.ntnu.no, v26)
+- ATSAM3X8E-databladet (kap. 40, s. 1193; PMC_PCR s. 566)
+- `mcp2515.h` og dokumentasjonen for motorskjoldet (itk.ntnu.no)
 - Labbens utdelte node 2-kode (github.com/TTK4155/node2): `can.c`
