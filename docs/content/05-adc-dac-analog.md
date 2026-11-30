@@ -13,7 +13,12 @@ $$
 \text{LSB} = \frac{V_{ref}}{2^{n}}
 $$
 
-MAX156-databladet bruker 1 LSB = FS/256 = FS/2ⁿ med FS = V_REF i unipolar modus. I bipolar modus er FS = 2·V_REF. ⚠️ Usikker: Nøyaktig hvor kodeovergangene ligger (½ LSB-forskyvning), står i en figur jeg ikke har lest i detalj, og det varierer mellom datablader. Bruk det databladet i oppgaven sier.
+MAX156-databladet (figur 9a/9b, s. 17) bruker 1 LSB = FS/256:
+
+- **Unipolar**: FS = V_REF. Første overgang (0000 0000 → 0000 0001) ligger på ½ LSB, og siste overgang (1111 1110 → 1111 1111) på FS − 3/2 LSB. Overgangene ligger altså midt mellom heltallige LSB-verdier, slik at koden er avrundet, ikke avkortet.
+- **Bipolar**: FS = 2·V_REF, og koden er toerkomplement fra 1000 0000 (mest negativ) til 0111 1111. Overgangene rundt null ligger på −½ LSB og +½ LSB.
+
+Andre datablader kan legge overgangene annerledes, så bruk det databladet i oppgaven sier.
 
 ## ADC-er i labben og på eksamen
 
@@ -74,7 +79,7 @@ $$
 
 Med 12-bit ADC blir trinnet 4,1 A/4096 ≈ **1,0 mA per telling**.
 
-⚠️ Usikker: Svarene er valgt fra nedtrekksalternativene (511 Ω, 1,0 mA) og regnet ut av meg. LF viser ikke det riktige valget som tekst.
+LF bekrefter begge svarene: 511 Ω og 1,0 mA per telling er markert som riktige i nedtrekkslistene.
 
 **Fra strøm til spenning** (2023 Q15, LMT01): Strømpulser på 34/125 µA går gjennom en shuntmotstand og sammenlignes med 1,1 V. Den høye pulsen må gi mer enn 1,1 V, så R > 1,1 V/125 µA = 8,8 kΩ. Samtidig må sensoren ha minst 2 V over seg, så R < (5 − 2) V/125 µA = 24 kΩ. LF valgte 12 kΩ (E12).
 
@@ -111,14 +116,14 @@ Med 12-bit ADC blir trinnet 4,1 A/4096 ≈ **1,0 mA per telling**.
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `TTK4155 Lab Lecture 2.pdf` (seksjon Exercise 3: joystick og MAX156)
 - `TTK4155 Lab Lecture 4.pdf` (IR og ADC på ATSAM)
 - Labmanual 3.3 (s. 34–35) og 3.7.3–3.7.4 (s. 45–46)
-- Eksamen 2025 Q1 + Q11, 2024 Q9, 2023 Q15, 2021 P1a med LF
+- Eksamen 2025 Q1 + Q11, 2024 Q9, 2023 Q15, 2021 P1a med LF (nedtrekksfasiten i 2024 Q9 er lest i `LF_byggern_h24.pdf`)
 - Catsoulis kap. 13 (via leselista: «les hele, fokus på prinsipper»)
-- `ADC MAX156CNG+(1).pdf`
+- `ADC MAX156CNG+(1).pdf` (figur 9a/9b, s. 17)
 - `OpAmp MCP602.pdf`
 - `photodiode_PD202B.pdf`
 - ATSAM3X8E-databladet (s. 2)
