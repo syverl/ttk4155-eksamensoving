@@ -1,4 +1,13 @@
-# 05 A/D, D/A og analoge grensesnitt
+# T05 A/D, D/A og analoge grensesnitt
+
+> [!mal] Læringsmål
+> - Regne LSB, kode og spenning for en ADC med gitt oppløsning og referanse
+> - Forklare oppløsning, LSB, referanse, single-ended mot differensiell og freerun mot single
+> - Forklare hvordan MAX156 kobles og leses på minnebussen
+> - Bruke PWM med lavpass som enkel DAC, og dimensjonere en målemotstand
+
+> [!eksamen] Middels prioritet
+> ADC har kommet som regneoppgaver og kode (2024 Q9, 2025 Q1 og Q11, 2023 Q15), ofte som del av designcasen.
 
 ## Begreper for ADC (analog-to-digital converter)
 
@@ -113,6 +122,12 @@ LF bekrefter begge svarene: 511 Ω og 1,0 mA per telling er markert som riktige 
 - Å glemme å maskere de udefinerte bitene i svaret fra en SPI-ADC (`& 0x03` for MCP3004).
 - Å koble 5 V-signaler direkte til ATSAM.
 - Å glemme at MAX156 trenger klokke fra en timer.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - 1 LSB = V_ref / 2^n. Største kode (2^n − 1) svarer til V_inn = V_ref.
+> - MAX156 trenger klokke utenfra, chip select fra dekoderen og leses med påfølgende /RD.
+> - PWM med lavpass gir snittspenningen duty · V.
+> - Signalet må ligge innenfor ADC-ens område. Bruk spenningsdeler, buffer eller forsterker.
 
 ## Kilder
 
