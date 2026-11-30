@@ -1,6 +1,13 @@
-# 09 Labsystemet (ping-pong-maskinen)
+# L0 Systemet som helhet
 
-En betydelig del av eksamen handler om labben. Blokkdiagrammene for node 1 og node 2 har vært gitt hvert år 2022–2025 (10–13 p).
+> [!mal] Læringsmål
+> - Tegne node 1 og node 2 med alle blokkene og signalene mellom dem
+> - Forklare hvorfor hver brikke er der (latch, CS-logikk, MAX233, transceiver, ATmega16U2)
+> - Vite hvilken øving hver del av systemet kommer fra
+> - Plassere etikettene riktig i blokkdiagrammene fra eksamen
+
+> [!eksamen] Høy prioritet
+> En betydelig del av eksamen handler om labben. Blokkdiagrammene for node 1 og node 2 har vært gitt hvert år 2022–2025 (10–13 p), og Lab Lecture 1 sier at den skriftlige eksamenen i stor grad bygger på labtemaene.
 
 ## Systemoversikt
 
@@ -23,16 +30,16 @@ NODE 1 – breadboard (5 V)                              NODE 2 – Arduino Due 
 
 ## De åtte øvingene
 
-| # | Øving | Viktigste innhold | Kapittel |
+| Lab | Øving | Viktigste innhold | Teori |
 | --- | --- | --- | --- |
-| 1 | MCU og RS-232 | strøm (7805), krystall, JTAG, UART + MAX232, printf | [02](#/kapittel/02-mikrokontroller-og-c), [06](#/kapittel/06-serielle-busser) |
-| 2 | Adressedekoding og ekstern RAM | XMEM, latch, NAND-dekoder, SRAM-test | [03](#/kapittel/03-minne-og-adressedekoding) |
-| 3 | A/D og joystick | MAX156 på bussen, klokke fra timer, kalibrering | [05](#/kapittel/05-adc-dac-analog) |
-| 4 | OLED, SPI del 1, knapper | SPI-driver, OLED (128×64, 8 sider à 128 byte), meny, IO-kort | [06](#/kapittel/06-serielle-busser) |
-| 5 | SPI del 2 og CAN-kontroller | MCP2515-instruksjoner, loopback, lagdelt driver | [07](#/kapittel/07-can) |
-| 6 | ARM og kommunikasjon mellom nodene | ATSAM (PMC, PIO, WDT), transceiver, bit timing, joystick over CAN | [07](#/kapittel/07-can) |
-| 7 | Servo og IR | PWM-modul, servogrenser, IR-krets, ADC, digitalt filter, poengtelling | [04](#/kapittel/04-avbrudd-timere-pwm), [05](#/kapittel/05-adc-dac-analog) |
-| 8 | Motor og solenoid | enkoder (TC2), A3959, posisjonsregulator, relé | [08](#/kapittel/08-motorstyring-pid) |
+| [L1](#/lab/L1) | MCU og RS-232 | strøm (7805), krystall, JTAG, UART + MAX233, printf | [T02](#/teori/T02), [T06](#/teori/T06) |
+| [L2](#/lab/L2) | Adressedekoding og ekstern RAM | XMEM, latch, NAND-dekoder, SRAM-test | [T03](#/teori/T03) |
+| [L3](#/lab/L3) | A/D og joystick | MAX156 på bussen, klokke fra timer, kalibrering | [T05](#/teori/T05) |
+| [L4](#/lab/L4) | OLED, SPI del 1, knapper | SPI-driver, OLED (128×64, 8 sider à 128 byte), meny, IO-kort | [T06](#/teori/T06) |
+| [L5](#/lab/L5) | SPI del 2 og CAN-kontroller | MCP2515-instruksjoner, loopback, lagdelt driver | [T07](#/teori/T07) |
+| [L6](#/lab/L6) | ARM og kommunikasjon mellom nodene | ATSAM (PMC, PIO, WDT), transceiver, bit timing, joystick over CAN | [T07](#/teori/T07) |
+| [L7](#/lab/L7) | Servo og IR | PWM-modul, servogrenser, IR-krets, ADC, digitalt filter, poengtelling | [T04](#/teori/T04), [T05](#/teori/T05) |
+| [L8](#/lab/L8) | Motor og solenoid | enkoder (TC2), A3959, posisjonsregulator, relé | [T08](#/teori/T08) |
 
 Ukeplanen: øving 1 i uke 36, 2 i uke 37, 3 i uke 38, 4 i uke 39–40, 5 i uke 41, 6 i uke 42, ny sjanse i uke 43, 7 i uke 44 og 8 i uke 45. Uke 46 var ny sjanse og kodelevering (13. nov. kl. 17), og uke 47 var evaluering.
 
