@@ -1,24 +1,102 @@
 /* TTK4155 eksamensøving – enkel statisk app uten byggesteg.
- * Ruter (hash): #/  #/kapittel/<id>[/<anker>]  #/side/<navn>[/<anker>]  #/formelark
+ * Ruter (hash): #/  #/teori[/Txx[/<anker>]]  #/lab[/Lx[/<anker>]]  #/kapittel/<id>[/<anker>]  #/side/<navn>[/<anker>]  #/formelark
  *               #/plan  #/oppgaver  #/sok/<søkeord>   (#/kapittel/<id>/quiz = kapitteltesten)
  *               #/arena  #/kode  #/eksamen  #/fremdrift   (øvingsdelen i ov.js)
  */
 (function () {
   'use strict';
 
+  /* Kapitlene. del: 'start' (oversikt), 'teori' (T01–T09) eller 'lab' (L0–L9).
+   * Relasjoner: teori/lab = koder (T07, L5), oppg = kodearena-ID-er, gen = generator-ID-er, dok = filnavn i Canvas. */
   var KAPITLER = [
-    { id: '00-oversikt', tittel: 'Oversikt: pensum, format og strategi' },
-    { id: '01-elektronikk-og-strom', tittel: 'Elektronikk og strømforsyning' },
-    { id: '02-mikrokontroller-og-c', tittel: 'Mikrokontroller, GPIO og modulær C' },
-    { id: '03-minne-og-adressedekoding', tittel: 'Minne, ekstern buss og adressedekoding' },
-    { id: '04-avbrudd-timere-pwm', tittel: 'Avbrudd, timere, PWM og scheduling' },
-    { id: '05-adc-dac-analog', tittel: 'A/D, D/A og analoge grensesnitt' },
-    { id: '06-serielle-busser', tittel: 'Serielle busser: SPI, I2C, UART, RS-485, USB' },
-    { id: '07-can', tittel: 'CAN-bus' },
-    { id: '08-motorstyring-pid', tittel: 'Motorstyring og PID-regulering' },
-    { id: '09-labsystemet', tittel: 'Labsystemet (ping-pong)' },
-    { id: '10-nettverk-tradlost-industri', tittel: 'Ethernet, trådløst, IoT og industriformater' }
+    { id: '00-oversikt', kode: '00', del: 'start', tittel: 'Oversikt: pensum, format og strategi',
+      ingress: 'Hva som er pensum, hvordan eksamen er bygd opp, og hvordan du bør bruke kompendiet.' },
+    { id: '01-elektronikk-og-strom', kode: 'T01', del: 'teori', tittel: 'Elektronikk og strømforsyning',
+      ingress: 'Jording, avkobling, pull-up, open collector, tri-state, nivåkonvertering og spenningsregulatorer (lineære, LDO, shunt, buck og boost).',
+      teori: ['T02', 'T08'], lab: ['L1', 'L7', 'L8'], oppg: [], gen: [],
+      dok: ['Voltage Regulator MC7805.pdf', 'Atmel AVR hardware design considerations.pdf', 'RS232 Tranceiver MAX233(1).pdf'] },
+    { id: '02-mikrokontroller-og-c', kode: 'T02', del: 'teori', tittel: 'Mikrokontroller, GPIO og modulær C',
+      ingress: 'Innbygde systemer, MCU-arkitektur, GPIO-registre, bitoperasjoner, volatile/static, polling og avbrudd, og drivere i lag.',
+      teori: ['T03', 'T04'], lab: ['L1', 'L6'], oppg: ['C01', 'S01', 'C10'], gen: [],
+      dok: ['Microcontroller ATmega162.pdf', 'Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf', 'Atmel-ICE Userguide.pdf'] },
+    { id: '03-minne-og-adressedekoding', kode: 'T03', del: 'teori', tittel: 'Minne, ekstern buss og adressedekoding',
+      ingress: 'Minnetyper, ATmega162-ens eksterne buss (XMEM, ALE og latch), busstiming, minnekart og full og partiell adressedekoding.',
+      teori: ['T02', 'T05'], lab: ['L2', 'L3'], oppg: ['C03'], gen: ['minnekart'],
+      dok: ['Microcontroller ATmega162.pdf', 'sram_test.c'] },
+    { id: '04-avbrudd-timere-pwm', kode: 'T04', del: 'teori', tittel: 'Avbrudd, timere, PWM og scheduling',
+      ingress: 'Avbruddsvektorer og ISR-er, timermodusene (normal, CTC, PWM), input capture, pulsmåling og tidsstyrte hovedløkker. Kjernen i designcasen.',
+      teori: ['T02', 'T08'], lab: ['L3', 'L7', 'L8'], oppg: ['A01', 'A04', 'C04', 'C07', 'C08', 'C09', 'C10', 'F01', 'F03', 'F04'], gen: ['ctc', 'servo'],
+      dok: ['Microcontroller ATmega162.pdf', 'Lecture_5_Sep11.pdf', 'Lecture_6_Sep23.pdf'] },
+    { id: '05-adc-dac-analog', kode: 'T05', del: 'teori', tittel: 'A/D, D/A og analoge grensesnitt',
+      ingress: 'Oppløsning og LSB, ADC-typer, sampling og aliasing, MAX156 på minnebussen, DAC og PWM som DAC, og sensorgrensesnitt.',
+      teori: ['T03', 'T04'], lab: ['L3', 'L7'], oppg: [], gen: ['adc'],
+      dok: ['ADC MAX156CNG+(1).pdf', 'Lecture_10_Oct21.pdf'] },
+    { id: '06-serielle-busser', kode: 'T06', del: 'teori', tittel: 'Serielle busser: SPI, I2C, UART, RS-485, USB',
+      ingress: 'SPI-modiene og bølgeformene, I2C med adressering og ACK, UART og baudrate, RS-232/422/485 og USB.',
+      teori: ['T07', 'T02'], lab: ['L1', 'L4', 'L5'], oppg: ['A02', 'A03', 'C02', 'C05', 'C13', 'F02'], gen: ['spi', 'uart'],
+      dok: ['I2C_Spec_Rev4_Feb_2012.pdf', 'Microcontroller ATmega162.pdf', 'RS232 Tranceiver MAX233(1).pdf'] },
+    { id: '07-can', kode: 'T07', del: 'teori', tittel: 'CAN-bus',
+      ingress: 'Egenskaper, fysisk lag, rammeformater, arbitrering, bit stuffing, feilhåndtering, bit timing, MCP2515 og CAN på SAM3X.',
+      teori: ['T06', 'T09'], lab: ['L5', 'L6'], oppg: ['C06', 'C12'], gen: ['can-arb', 'stuff', 'can-bt'],
+      dok: ['CAN_20B.pdf', 'CAN controller MCP2515.pdf', 'CAN transceiver MCP2551.pdf', 'AN713CAN_Basics.pdf', 'AN228 A CAN physical layer discussion.pdf'] },
+    { id: '08-motorstyring-pid', kode: 'T08', del: 'teori', tittel: 'Motorstyring og PID-regulering',
+      ingress: 'Servo, DC-motor med H-bro, solenoid og relé, kvadraturenkoder og diskret PI/PID-regulator kjørt fra et timeravbrudd.',
+      teori: ['T04', 'T01'], lab: ['L7', 'L8'], oppg: ['C11', 'S02', 'S03'], gen: ['servo'],
+      dok: ['A3959-Datasheet.pdf', 'encoder_re30e.pdf', 'arduino_due_shield.pdf', 'Transistor MPSA56.pdf'] },
+    { id: '10-nettverk-tradlost-industri', kode: 'T09', del: 'teori', tittel: 'Ethernet, trådløst, IoT og industriformater',
+      ingress: 'Ethernet og CSMA/CD, IrDA, ISM-bånd og spredt spektrum, Bluetooth/BLE, LoRaWAN og IoT, og industrielle datamaskinformater.',
+      teori: ['T07', 'T06'], lab: ['L9'], oppg: [], gen: [],
+      dok: ['Lecture_12_Nov06.pdf', 'Lecture_13_Nov13.pdf', 'Lecture_14_Nov20.pdf', 'BLE BT840F.pdf'] },
+    { id: '09-labsystemet', kode: 'L0', del: 'lab', tittel: 'Systemet som helhet',
+      ingress: 'Ping-pong-maskinen: node 1, node 2, IO-kortet og spillbrettet, signalene mellom blokkene og blokkdiagrammene fra eksamen.',
+      teori: ['T03', 'T06', 'T07', 'T08'], lab: ['L1', 'L9'], oppg: ['C13'], gen: [],
+      dok: ['TTK4155 Lab Lecture 1.pdf', 'arduino_due_shield.pdf', 'lab-schedule.png'] },
+    { id: 'L1-mcu-og-rs232', kode: 'L1', del: 'lab', tittel: 'Øving 1: MCU-oppstart og RS-232',
+      ingress: 'Strøm med LM7805, reset-krets, 4,9152 MHz-krystall, JTAG og fuser, MAX233 og en UART-driver koblet til printf.',
+      teori: ['T01', 'T02', 'T06'], lab: ['L0', 'L2'], oppg: ['C01', 'C02'], gen: ['uart'],
+      dok: ['Microcontroller ATmega162.pdf', 'Voltage Regulator MC7805.pdf', 'RS232 Tranceiver MAX233(1).pdf', 'Atmel AVR hardware design considerations.pdf'] },
+    { id: 'L2-ekstern-buss-og-sram', kode: 'L2', del: 'lab', tittel: 'Øving 2: Ekstern buss, SRAM og adressedekoding',
+      ingress: 'XMEM-grensesnittet, 74ALS573-latchen, JTAG-maskering, det anbefalte minnekartet, NAND-dekoder og SRAM-testen.',
+      teori: ['T03', 'T02'], lab: ['L1', 'L3'], oppg: ['C03'], gen: ['minnekart'],
+      dok: ['Microcontroller ATmega162.pdf', 'sram_test.c'] },
+    { id: 'L3-ad-og-joystick', kode: 'L3', del: 'lab', tittel: 'Øving 3: A/D-konvertering og joystick',
+      ingress: 'MAX156 på minnebussen, ADC-klokke fra en timer, referansespenning, joystick og touch, kalibrering og retning.',
+      teori: ['T05', 'T03', 'T04'], lab: ['L2', 'L4'], oppg: [], gen: ['adc', 'ctc'],
+      dok: ['ADC MAX156CNG+(1).pdf', 'Microcontroller ATmega162.pdf'] },
+    { id: 'L4-oled-spi-og-io-kort', kode: 'L4', del: 'lab', tittel: 'Øving 4: OLED, SPI del 1 og IO-kortet',
+      ingress: 'SPI-master med flere slaver, OLED-en (SSD1309, sider og D/C), skrifter i PROGMEM, meny med joysticken og knappene på IO-kortet.',
+      teori: ['T06', 'T02'], lab: ['L3', 'L5'], oppg: ['C05', 'C13'], gen: ['spi'],
+      dok: ['oled_controller_SSD1309.pdf', 'oled_mcot128064h1v-wm_w_init_example.pdf', 'fonts.h'] },
+    { id: 'L5-spi-del2-og-mcp2515', kode: 'L5', del: 'lab', tittel: 'Øving 5: SPI del 2 og CAN-kontrolleren MCP2515',
+      ingress: 'MCP2515 som tredje SPI-slave, instruksjonssettet, lagdelt CAN-driver, moduser og loopback-test.',
+      teori: ['T07', 'T06'], lab: ['L4', 'L6'], oppg: ['C06', 'C12'], gen: ['can-arb', 'stuff'],
+      dok: ['CAN controller MCP2515.pdf', 'mcp2515.h', 'AN713CAN_Basics.pdf'] },
+    { id: 'L6-node2-og-can', kode: 'L6', del: 'lab', tittel: 'Øving 6: Node 2 og CAN mellom nodene',
+      ingress: 'Arduino Due med ATSAM3X8E, UART over USB, transceiveren MCP2551, terminering, felles bit timing og joysticken sendt over CAN.',
+      teori: ['T07', 'T02'], lab: ['L5', 'L7'], oppg: ['S01', 'C12'], gen: ['can-bt'],
+      dok: ['Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf', 'CAN transceiver MCP2551.pdf', 'AN228 A CAN physical layer discussion.pdf'] },
+    { id: 'L7-servo-og-ir', kode: 'L7', del: 'lab', tittel: 'Øving 7: Servo og IR-måldeteksjon',
+      ingress: 'PWM-modulen på SAM3X, servogrensene 0,9–2,1 ms, nivåkonvertering, IR-krets med op-amp, intern ADC, filter og poengtelling.',
+      teori: ['T08', 'T04', 'T05', 'T01'], lab: ['L6', 'L8'], oppg: ['S02', 'C09'], gen: ['servo', 'adc'],
+      dok: ['Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf', 'ir_emitter_tsha5200.pdf', 'TTK4155 Lab Lecture 4.pdf'] },
+    { id: 'L8-motor-enkoder-solenoid', kode: 'L8', del: 'lab', tittel: 'Øving 8: Motor, enkoder, regulator og solenoid',
+      ingress: 'Kvadraturenkoder i TC2, motordriver med PWM og retning, posisjonsregulator (PI) fra timeravbrudd og solenoid via transistor og relé.',
+      teori: ['T08', 'T04', 'T01'], lab: ['L7', 'L9'], oppg: ['S03', 'C11'], gen: [],
+      dok: ['A3959-Datasheet.pdf', 'encoder_re30e.pdf', 'Transistor MPSA56.pdf', 'TTK4155 Lab Lecture 4.pdf'] },
+    { id: 'L9-ferdigstilling', kode: 'L9', del: 'lab', tittel: 'Ferdigstilling, evaluering og eksamen',
+      ingress: 'Hele systemet i drift, sluttevalueringen, forslag til ekstra funksjoner og hvordan labben brukes på den skriftlige eksamenen.',
+      teori: ['T04', 'T07', 'T09'], lab: ['L0', 'L8'], oppg: [], gen: [],
+      dok: ['TTK4155 Lab Lecture 4.pdf', 'lab-schedule.png'] }
   ];
+  function finnKode(kode) { for (var i = 0; i < KAPITLER.length; i++) if (KAPITLER[i].kode === kode) return KAPITLER[i]; return null; }
+  /* Lenken til et kapittel: #/teori/T07, #/lab/L5 eller #/kapittel/00-oversikt */
+  function lenke(k, anker) {
+    if (typeof k === 'string') { var i0 = kapittel(k); k = i0 >= 0 ? KAPITLER[i0] : null; }
+    if (!k) return '#/';
+    var b = k.del === 'teori' ? '#/teori/' + k.kode : k.del === 'lab' ? '#/lab/' + k.kode : '#/kapittel/' + k.id;
+    return b + (anker ? '/' + anker : '');
+  }
+  function delListe(del) { return KAPITLER.filter(function (k) { return k.del === del; }); }
   var SIDER = {
     eksamensanalyse: 'Eksamensanalyse',
     ordliste: 'Ordliste',
@@ -42,7 +120,7 @@
       try { window.localStorage.setItem(nokkel, JSON.stringify(verdi)); } catch (e) { /* bare i minnet */ }
     }
   };
-  var N_PLAN = 'ttk4155-plan', N_OPPG = 'ttk4155-oppgaver', N_TEMA = 'ttk4155-tema', N_QUIZ = 'ttk4155-quiz', N_SIST = 'ttk4155-sist';
+  var N_PLAN = 'ttk4155-plan', N_OPPG = 'ttk4155-oppgaver', N_TEMA = 'ttk4155-tema', N_QUIZ = 'ttk4155-quiz', N_SIST = 'ttk4155-sist', N_LEST = 'ttk4155-lest';
 
   /* ---------- Henting med hurtigbuffer ---------- */
   var buffer = {}, ruteNr = 0;
@@ -136,6 +214,18 @@
       brukt[s] = 1; h.id = s;
     });
     rot.querySelectorAll('table').forEach(function (t) { t.setAttribute('tabindex', '0'); });
+    // > [!type] Tittel  →  <aside class="callout callout-type">
+    rot.querySelectorAll('blockquote').forEach(function (bq) {
+      var p = bq.firstElementChild;
+      if (!p || p.tagName !== 'P') return;
+      var m = /^\[!(mal|eksamen|lab|formel|obs)\][ \t]*([^\n]*)\n?([\s\S]*)$/.exec(p.innerHTML);
+      if (!m) return;
+      if (m[3].trim()) p.innerHTML = m[3]; else p.remove();
+      var a = document.createElement('aside');
+      a.className = 'callout callout-' + m[1];
+      a.innerHTML = '<div class="callout-title">' + m[2] + '</div>' + bq.innerHTML;
+      bq.replaceWith(a);
+    });
   }
   function innholdsliste(rot, prefiks) {
     var hs = rot.querySelectorAll('h2, h3');
@@ -161,10 +251,14 @@
 
   /* ---------- Sidemeny og navigasjon ---------- */
   function byggSidemeny() {
-    $('#kapittelliste').innerHTML = KAPITLER.map(function (k) {
-      return '<li><a href="#/kapittel/' + k.id + '" data-id="' + k.id + '"><span class="nr">' + k.id.slice(0, 2) + '</span>' + esc(k.tittel) +
-        '<span class="quiz-merke" data-quiz="' + k.id + '"></span></a></li>';
-    }).join('');
+    var lest = lager.hent(N_LEST, {});
+    ['teori', 'lab'].forEach(function (del) {
+      $('#' + del + 'liste').innerHTML = delListe(del).map(function (k) {
+        return '<li><a href="' + lenke(k) + '" data-id="' + k.id + '"><span class="nr">' + k.kode + '</span><span class="kap-navn">' + esc(k.tittel.replace(/^Øving \d+: /, '')) + '</span>' +
+          (lest[k.id] ? '<span class="lest-hake" title="Merket som lest" aria-label="lest">✓</span>' : '') +
+          '<span class="quiz-merke" data-quiz="' + k.id + '"></span></a></li>';
+      }).join('');
+    });
     oppdaterQuizMerker();
   }
   function oppdaterQuizMerker() {
@@ -181,50 +275,136 @@
     document.querySelectorAll('.hovedmeny a').forEach(function (a) { a.classList.toggle('aktiv', a.getAttribute('data-rute') === rute); });
     document.querySelectorAll('.sidemeny a').forEach(function (a) {
       var h = a.getAttribute('href');
-      a.classList.toggle('aktiv', (rute === 'kapittel' && a.getAttribute('data-id') === id) ||
+      a.classList.toggle('aktiv', ((rute === 'kapittel' || rute === 'teori' || rute === 'lab') && a.getAttribute('data-id') === id) ||
         (rute === 'side' && h === '#/side/' + id) || (rute === 'formelark' && h === '#/formelark') ||
         (!!a.getAttribute('data-rute') && a.getAttribute('data-rute') === rute));
     });
   }
 
   /* ---------- Sider ---------- */
+  function relChips(koder) {
+    return (koder || []).map(function (c) {
+      var k = finnKode(c);
+      return k ? '<a class="rel-chip" href="' + lenke(k) + '" title="' + esc(k.tittel) + '">' + c + '</a>' : '';
+    }).join('');
+  }
+  function relRad(navn, html) {
+    return html ? '<div class="rel-rad"><span class="rel-navn">' + navn + '</span><div class="rel-verdi">' + html + '</div></div>' : '';
+  }
+  function genInfo(gid) {
+    var G = window.OVING && window.OVING._intern ? window.OVING._intern.GENERATORER : [];
+    for (var i = 0; i < G.length; i++) if (G[i].id === gid) return G[i];
+    return null;
+  }
+  function chipsHtml(k, sp, kodeListe) {
+    var q = lager.hent(N_QUIZ, {})[k.id], ks = lager.hent('ttk4155-kode', {}), lest = lager.hent(N_LEST, {})[k.id];
+    var ferdig = (k.oppg || []).filter(function (c) { return ks[c] && ks[c].ferdig; }).length;
+    return '<div class="kap-chips ikke-utskrift">' +
+      (sp.length ? '<a class="kchip til-quiz" href="' + lenke(k, 'quiz') + '">Quiz <strong>' + (q ? q.r : 0) + ' av ' + (q ? q.n : sp.length) + '</strong> riktig</a>' : '') +
+      ((k.oppg || []).length ? '<a class="kchip" href="#neste-steg" data-rull="neste-steg">Kode <strong>' + ferdig + ' av ' + k.oppg.length + '</strong> ferdig</a>' : '') +
+      '<button type="button" class="kchip lest-knapp' + (lest ? ' er-lest' : '') + '" aria-pressed="' + !!lest + '">' + (lest ? '✓ Merket som lest' : 'Ikke merket som lest') + '</button>' +
+      '</div>';
+  }
   function visKapittel(id, anker) {
     var i = kapittel(id);
     if (i < 0) { feil('Fant ikke kapittel «' + id + '».'); return; }
-    document.title = KAPITLER[i].tittel + ' – TTK4155';
+    var k = KAPITLER[i];
+    document.title = (k.del === 'start' ? '' : k.kode + ' ') + k.tittel + ' – TTK4155';
     return Promise.all([
       hent('content/' + id + '.md'),
-      hent('content/quiz.json', true).catch(function () { return {}; })
+      hent('content/quiz.json', true).catch(function () { return {}; }),
+      hent('content/kode.json', true).catch(function () { return []; })
     ]).then(function (r) {
-      var md = r[0], sp = r[1][id] || [];
-      var forrige = KAPITLER[i - 1], neste = KAPITLER[i + 1];
+      var md = r[0], sp = r[1][id] || [], kodeListe = r[2] || [];
+      var soskn = k.del === 'start' ? [k] : delListe(k.del), si = soskn.indexOf(k);
+      var forrige = soskn[si - 1], neste = soskn[si + 1];
       lager.sett(N_SIST, id);
-      var tidl = lager.hent(N_QUIZ, {})[id];
-      var handling = '<div class="handlinger ikke-utskrift">' +
-        (sp.length ? '<a class="knapp knapp-primar til-quiz" href="#/kapittel/' + id + '/quiz">Test deg selv (' + sp.length + ' spørsmål) ↓</a>' : '') +
-        (tidl ? '<span class="hand-status"><span class="ministolpe"><span style="width:' + Math.round(100 * tidl.r / tidl.n) + '%;background:' + mestringFarge(tidl.r / tidl.n).bg + '"></span></span>' +
-          'Siste test: ' + tidl.r + ' av ' + tidl.n + ' riktige</span>' : (sp.length ? '<span class="hand-status">Testen er ikke tatt ennå</span>' : '')) +
+      var delNavn = k.del === 'teori' ? 'Teori' : k.del === 'lab' ? 'Lab' : 'Kompendium';
+      var delLenke = k.del === 'teori' ? '#/teori' : k.del === 'lab' ? '#/lab' : '#/';
+      var kodeTittel = {};
+      kodeListe.forEach(function (x) { kodeTittel[x.id] = x.tittel; });
+      var rel = k.del === 'start' ? '' : '<div class="kap-rel">' +
+        relRad('Teori', relChips(k.teori)) + relRad('Lab', relChips(k.lab)) +
+        relRad('Kode', (k.oppg || []).map(function (c) { return '<a class="rel-chip" href="#/kode/' + c + '" title="' + esc(kodeTittel[c] || '') + '">' + c + '</a>'; }).join('')) +
+        relRad('Dokumenter', (k.dok || []).map(function (d) { return '<span class="rel-dok" title="Filnavn i Canvas">' + esc(d) + '</span>'; }).join('')) +
         '</div>';
-      vis('<article class="artikkel"><nav class="kapittel-topp smuler" aria-label="Brødsmuler"><a href="#/kapittel/00-oversikt">Kompendium</a><span aria-hidden="true">/</span><span>Kapittel ' + id.slice(0, 2) + ' av ' + String(KAPITLER.length - 1).padStart(2, '0') + '</span></nav>' +
+      var topp = '<header class="kap-hode"><nav class="smuler" aria-label="Brødsmuler"><a href="' + delLenke + '">' + delNavn + '</a><span aria-hidden="true">/</span><span>' + (k.del === 'start' ? 'Oversikt' : k.kode) + '</span></nav>' +
+        '<h1 class="kap-tittel">' + (k.del === 'start' ? '' : '<span class="h1-nr">' + k.kode + '</span> ') + esc(k.tittel) + '</h1>' +
+        (k.ingress ? '<p class="ingress kap-ingress">' + esc(k.ingress) + '</p>' : '') +
+        chipsHtml(k, sp, kodeListe) + rel + '</header>';
+      // Neste steg
+      var nsKode = (k.oppg || []).map(function (c) { return '<li><a href="#/kode/' + c + '"><span class="ns-id">' + c + '</span> ' + esc(kodeTittel[c] || '') + '</a></li>'; }).join('');
+      var nsOv = (k.gen || []).map(function (g) {
+        var x = genInfo(g);
+        return x ? '<li><a href="#/arena/gen/' + g + '">Generator: ' + esc(x.navn) + '</a> <span class="dempet">nye tall hver gang</span></li>' : '';
+      }).join('') + (sp.length ? '<li><a href="#/arena/kap/' + id + '">Alle spørsmål fra ' + (k.del === 'start' ? 'oversikten' : k.kode) + ' i øvingsarenaen</a></li>' : '');
+      var motsatt = k.del === 'lab' ? k.teori : k.lab;
+      var nsRel = (motsatt || []).map(function (c) { var x = finnKode(c); return x ? '<li><a href="' + lenke(x) + '"><span class="ns-id">' + c + '</span> ' + esc(x.tittel) + '</a></li>' : ''; }).join('');
+      var nesteSteg = k.del === 'start' ? '' : '<section class="neste-steg ikke-utskrift" id="neste-steg"><h2>Neste steg</h2><div class="ns-kol">' +
+        (nsKode ? '<div><h3>Skriv kode</h3><ul>' + nsKode + '</ul></div>' : '') +
+        (nsOv ? '<div><h3>Øv mer</h3><ul>' + nsOv + '</ul></div>' : '') +
+        (nsRel ? '<div><h3>' + (k.del === 'lab' ? 'Teorien bak' : 'I labben') + '</h3><ul>' + nsRel + '</ul></div>' : '') +
+        '</div></section>';
+      vis('<article class="artikkel kap-side">' + topp +
         '<div id="kropp">' + rendreMarkdown(md) + '</div>' +
         (sp.length ? '<section class="quiz ikke-utskrift" id="quiz" aria-labelledby="quiz-tittel"></section>' : '') +
+        nesteSteg + '<div id="kildeplass"></div>' +
         '<nav class="blaing" aria-label="Forrige og neste kapittel">' +
-        (forrige ? '<a class="forrige" href="#/kapittel/' + forrige.id + '"><small>← Forrige</small>' + esc(forrige.tittel) + '</a>' : '<span></span>') +
-        (neste ? '<a class="neste" href="#/kapittel/' + neste.id + '"><small>Neste →</small>' + esc(neste.tittel) + '</a>' : '<span></span>') +
+        (forrige ? '<a class="forrige" href="' + lenke(forrige) + '"><small>← Forrige</small>' + esc(forrige.kode + ' ' + forrige.tittel) + '</a>' : '<span></span>') +
+        (neste ? '<a class="neste" href="' + lenke(neste) + '"><small>Neste →</small>' + esc(neste.kode + ' ' + neste.tittel) + '</a>' : '<span></span>') +
         '</nav></article>');
       var kropp = $('#kropp');
+      var mdH1 = kropp.querySelector('h1');
+      if (mdH1) mdH1.remove();
       etterbehandle(kropp);
-      var h1 = kropp.querySelector('h1');
-      var toc = innholdsliste(kropp, '#/kapittel/' + id);
-      if (h1) {   // kapittelnummeret i egen farge, som «04 Avbrudd …»
-        var m = /^(\d\d)\s+([\s\S]*)$/.exec(h1.textContent);
-        if (m) h1.innerHTML = '<span class="h1-nr">' + m[1] + '</span> ' + esc(m[2]);
+      // Flytt «Kilder» til egen seksjon nederst, etter «Neste steg»
+      var kh = null;
+      kropp.querySelectorAll('h2').forEach(function (h) { if (/^Kilder$/i.test(h.textContent.trim())) kh = h; });
+      if (kh) {
+        var sek = document.createElement('section');
+        sek.className = 'kilder-seksjon';
+        var n = kh;
+        while (n) { var nx = n.nextSibling; sek.appendChild(n); n = nx; }
+        $('#kildeplass').replaceWith(sek);
       }
-      var forste = h1 ? h1.nextElementSibling : null, etter = h1;
-      if (forste && forste.tagName === 'P' && /^Kilder:/.test(forste.textContent.trim())) { forste.classList.add('kildelinje'); etter = forste; }
-      if (etter) etter.insertAdjacentHTML('afterend', handling + toc); else kropp.insertAdjacentHTML('afterbegin', handling + toc);
+      var toc = innholdsliste(kropp, lenke(k));
+      var forste = kropp.firstElementChild;
+      if (forste && forste.tagName === 'P' && /^Kilder:/.test(forste.textContent.trim())) forste.classList.add('kildelinje');
+      $('.kap-hode').insertAdjacentHTML('afterend', toc);
+      var lk = $('.lest-knapp');
+      if (lk) lk.addEventListener('click', function () {
+        var l = lager.hent(N_LEST, {});
+        if (l[id]) delete l[id]; else l[id] = iDag();
+        lager.sett(N_LEST, l);
+        var na = !!l[id];
+        lk.classList.toggle('er-lest', na); lk.setAttribute('aria-pressed', String(na));
+        lk.textContent = na ? '✓ Merket som lest' : 'Ikke merket som lest';
+        byggSidemeny(); markerAktiv(k.del === 'start' ? 'kapittel' : k.del, id);
+      });
       if (sp.length) byggQuiz($('#quiz'), id, sp);
       rullTil(anker);
+    });
+  }
+
+  function visDelIndeks(del) {
+    var navn = del === 'teori' ? 'Teori' : 'Labprosjektet';
+    document.title = navn + ' – TTK4155';
+    return hent('content/quiz.json', true).catch(function () { return {}; }).then(function (quiz) {
+      var qr = lager.hent(N_QUIZ, {}), lest = lager.hent(N_LEST, {});
+      var liste = delListe(del);
+      var antLest = liste.filter(function (k) { return lest[k.id]; }).length;
+      vis('<div class="del-indeks"><h1 class="side-tittel">' + navn + '</h1><p class="ingress">' +
+        (del === 'teori'
+          ? 'Ni kapitler som dekker pensum fra forelesningene og lesestoffet, med lenker til labben, kodeoppgaver og en test på slutten av hvert kapittel.'
+          : 'Ett kapittel per øving: hva som ble bygget, koden, valgene og feilene som er vanlige. L0 viser hele systemet, og L9 samler alt til eksamen.') +
+        '</p><p class="dempet">' + antLest + ' av ' + liste.length + ' kapitler merket som lest.</p><ul class="del-liste">' +
+        liste.map(function (k) {
+          var x = qr[k.id], n = (quiz[k.id] || []).length;
+          return '<li><a href="' + lenke(k) + '"><span class="dl-kode">' + k.kode + '</span><span class="dl-tekst"><strong>' + esc(k.tittel) + '</strong>' +
+            '<span class="dl-ingress">' + esc(k.ingress || '') + '</span></span><span class="dl-status"><span class="' + (lest[k.id] ? 'dl-lest' : 'dl-ikke') + '">' + (lest[k.id] ? 'Lest' : 'Ikke lest') + '</span>' +
+            (n ? '<span>Quiz ' + (x ? x.r : 0) + '/' + (x ? x.n : n) + '</span>' : '') + '</span></a></li>';
+        }).join('') + '</ul></div>');
+      window.scrollTo(0, 0);
     });
   }
 
@@ -284,11 +464,11 @@
         t.lagret = true;
         oppdaterQuizMerker();
       }
-      var neste = KAPITLER[kapittel(id) + 1];
+      var kq = KAPITLER[kapittel(id)], sl = delListe(kq.del), neste = sl[sl.indexOf(kq) + 1];
       el.innerHTML = '<div class="quiz-resultat"><strong>Resultat: ' + riktige + ' av ' + n + ' (' + pst + ' %)</strong> ' +
         (riktige === n ? 'Alt riktig!' : pst >= 70 ? 'Bra. Les avsnittene du bommet på, og ta testen igjen senere.' : 'Les kapittelet en gang til, særlig avsnittene du bommet på, og prøv igjen.') +
         '</div><p><button type="button" class="knapp" id="quiz-igjen">Prøv igjen</button>' +
-        (neste ? ' <a class="knapp" href="#/kapittel/' + neste.id + '">Neste kapittel →</a>' : '') + '</p>';
+        (neste ? ' <a class="knapp" href="' + lenke(neste) + '">Neste: ' + neste.kode + ' →</a>' : '') + '</p>';
       $('#quiz-igjen').addEventListener('click', function () {
         quizUnderveis[id] = nyQuiz(sp);
         byggQuiz(sek, id, sp);
@@ -319,7 +499,10 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.til-quiz') : null;
     var q = a && document.getElementById('quiz');
-    if (q) { e.preventDefault(); q.scrollIntoView(); }
+    if (q) { e.preventDefault(); q.scrollIntoView(); return; }
+    var r = e.target.closest ? e.target.closest('a[data-rull]') : null;
+    var mal = r && document.getElementById(r.getAttribute('data-rull'));
+    if (mal) { e.preventDefault(); mal.scrollIntoView(); }
   });
 
   function visSide(navn, anker) {
@@ -353,7 +536,7 @@
   function lenkerForBlokk(b) {
     var l = (b.kapitler || []).map(function (k) {
       var i = kapittel(k);
-      return '<a class="chip" href="#/kapittel/' + k + '">K' + k.slice(0, 2) + (i >= 0 ? ' ' + esc(KAPITLER[i].tittel.split(':')[0]) : '') + '</a>';
+      return i >= 0 ? '<a class="chip" href="' + lenke(KAPITLER[i]) + '">' + KAPITLER[i].kode + ' ' + esc(KAPITLER[i].tittel.split(':')[0]) + '</a>' : '';
     });
     (b.oppgaver || []).forEach(function (o) { l.push('<a class="chip" href="#/oppgaver/id/' + encodeURIComponent(o) + '">' + esc(o) + '</a>'); });
     return l.length ? '<div class="lenker">' + l.join('') + '</div>' : '';
@@ -400,40 +583,40 @@
 
       // Mestringskart: én rute per kapittel, farget etter siste kapitteltest
       var ruter = KAPITLER.map(function (k) {
-        var x = qr[k.id], navn = '<span class="mk-nr">' + k.id.slice(0, 2) + '</span><span class="mk-navn">' + esc(k.tittel) + '</span>';
-        if (!x) return '<a class="mk-rute mk-tom" href="#/kapittel/' + k.id + '" title="' + esc(k.tittel) + ': testen er ikke tatt">' + navn + '<span class="mk-pst">Ikke tatt</span></a>';
+        var x = qr[k.id], navn = '<span class="mk-nr">' + k.kode + '</span><span class="mk-navn">' + esc(k.tittel) + '</span>';
+        if (!x) return '<a class="mk-rute mk-tom" href="' + lenke(k) + '" title="' + esc(k.tittel) + ': testen er ikke tatt">' + navn + '<span class="mk-pst">Ikke tatt</span></a>';
         var a = x.r / x.n, f = mestringFarge(a);
-        return '<a class="mk-rute" href="#/kapittel/' + k.id + '" style="background:' + f.bg + ';color:' + f.fg + '" title="' + esc(k.tittel) + ': ' + x.r + ' av ' + x.n + ' riktige (' + esc(x.dato) + ')">' +
+        return '<a class="mk-rute" href="' + lenke(k) + '" style="background:' + f.bg + ';color:' + f.fg + '" title="' + esc(k.tittel) + ': ' + x.r + ' av ' + x.n + ' riktige (' + esc(x.dato) + ')">' +
           navn + '<span class="mk-pst">' + Math.round(100 * a) + ' %</span></a>';
       }).join('');
 
       // Fortsett å lese
       var sistId = lager.hent(N_SIST, null), si = sistId ? kapittel(sistId) : -1;
       var fortsett = si >= 0
-        ? '<p>Du var sist på <strong>' + esc(KAPITLER[si].id.slice(0, 2) + ' ' + KAPITLER[si].tittel) + '</strong>.</p><p><a class="knapp knapp-primar" href="#/kapittel/' + KAPITLER[si].id + '">Fortsett på ' + KAPITLER[si].id.slice(0, 2) + '</a></p>'
-        : '<p>Du har ikke åpnet et kapittel ennå. Planen starter med kapittel 04.</p><p><a class="knapp knapp-primar" href="#/kapittel/00-oversikt">Start kompendiet</a></p>';
+        ? '<p>Du var sist på <strong>' + esc(KAPITLER[si].kode + ' ' + KAPITLER[si].tittel) + '</strong>.</p><p><a class="knapp knapp-primar" href="' + lenke(KAPITLER[si]) + '">Fortsett på ' + KAPITLER[si].kode + '</a></p>'
+        : '<p>Du har ikke åpnet et kapittel ennå. Planen starter med T04.</p><p><a class="knapp knapp-primar" href="#/teori">Til teorien</a> <a class="knapp" href="#/lab">Til labben</a></p>';
 
       // Øv der du er svakest
       var tatt = KAPITLER.filter(function (k) { return qr[k.id] && qr[k.id].r < qr[k.id].n; })
         .sort(function (a, b) { return qr[a.id].r / qr[a.id].n - qr[b.id].r / qr[b.id].n; }).slice(0, 3);
       var svakest = tatt.length
         ? '<ul class="svak-liste">' + tatt.map(function (k) {
-            return '<li><a href="#/kapittel/' + k.id + '/quiz">' + k.id.slice(0, 2) + ' ' + esc(k.tittel) + '</a> <span class="dempet">' + Math.round(100 * qr[k.id].r / qr[k.id].n) + ' %</span></li>';
+            return '<li><a href="' + lenke(k, 'quiz') + '">' + k.kode + ' ' + esc(k.tittel) + '</a> <span class="dempet">' + Math.round(100 * qr[k.id].r / qr[k.id].n) + ' %</span></li>';
           }).join('') + '</ul>'
         : '<p class="dempet">Ta testen nederst i et kapittel, så dukker kapitlene du er svakest på opp her.</p>';
 
       vis('<section class="hero"><div class="hero-tekst"><h1 class="side-tittel hero-tittel">TTK4155 Byggern – eksamensøving</h1>' +
-        '<p class="ingress">Egne oppsummeringer, øvingsplan, oppgavebank og kapitteltester. Hele pensum i ' + KAPITLER.length + ' kapitler, ' + oppg.length +
+        '<p class="ingress">Egne oppsummeringer, øvingsplan, oppgavebank og kapitteltester. Pensum i ' + delListe('teori').length + ' teorikapitler og ' + delListe('lab').length + ' labkapitler, ' + oppg.length +
         ' eksamensoppgaver fra 2021–2025 og ' + antSp + ' spørsmål i kapitteltestene.</p>' +
         '<p class="knapperad hero-knapper"><a class="knapp knapp-primar" href="#/arena">Øv på oppgaver</a> <a class="knapp" href="#/eksamen">Ta en øvingseksamen</a> <a class="knapp" href="#/kode">Kodearena</a></p></div>' +
         '<ul class="hero-tall"><li id="plan-tekst"></li><li id="oppg-tekst"></li><li id="quiz-tekst"></li></ul></section>' +
-        '<section class="kort mestring"><div class="mestring-topp"><h2>Mestringskart</h2><p>Hver rute er et kapittel. Fargen viser resultatet på kapitteltesten. Trykk på en rute for å lese.</p></div>' +
+        '<section class="kort mestring"><div class="mestring-topp"><h2>Mestringskart</h2><p>Hver rute er et kapittel (T = teori, L = lab). Fargen viser resultatet på kapitteltesten. Trykk på en rute for å lese.</p></div>' +
         '<div class="mk-rutenett">' + ruter + '</div>' +
         '<div class="mk-skala" aria-hidden="true"><span>0 %</span><span class="mk-gradient"></span><span>100 %</span><span class="mk-tom-prove"></span><span>ikke tatt</span></div></section>' +
         '<div class="tre-kol">' +
         '<section><h2>Fortsett å lese</h2>' + fortsett + '</section>' +
         '<section><h2>Øv der du er svakest</h2>' + svakest + '<p><a class="knapp" href="#/oppgaver">Oppgavebank</a></p></section>' +
-        '<section><h2>Snarveier</h2><p class="knapperad"><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/kapittel/00-oversikt">Start kompendiet</a> <a class="knapp" href="#/oppgaver">Gamle eksamensoppgaver</a> <a class="knapp" href="#/formelark">Formelark</a></p></section>' +
+        '<section><h2>Snarveier</h2><p class="knapperad"><a class="knapp" href="#/plan">Hele planen</a> <a class="knapp" href="#/teori">Teori</a> <a class="knapp" href="#/lab">Lab</a> <a class="knapp" href="#/kapittel/00-oversikt">Pensum og format</a> <a class="knapp" href="#/oppgaver">Gamle eksamensoppgaver</a> <a class="knapp" href="#/formelark">Formelark</a></p></section>' +
         '</div>' +
         '<section class="kort dag' + (dag ? ' idag' : '') + '" id="dagens">' + dagHtml + '<p class="dag-bunn"><a href="#/plan">Se hele planen →</a></p></section>');
       function oppdater() {
@@ -515,7 +698,7 @@
           var i = kapittel(o.kapittel);
           return '<div class="oppgave" id="o-' + esc(o.id) + '"><div><h3>' + esc(o.ar) + ' oppgave ' + esc(o.nr) + ': ' + esc(o.tittel) + '</h3>' +
             '<div class="meta">' + esc(o.tema) + ' · ' + esc(o.type) + (o.poeng ? ' · ' + esc(o.poeng) + ' p' : '') + ' · ' + esc(o.vanskelighet) +
-            (i >= 0 ? ' · <a href="#/kapittel/' + o.kapittel + '">K' + o.kapittel.slice(0, 2) + '</a>' : '') + '</div></div>' +
+            (i >= 0 ? ' · <a href="' + lenke(KAPITLER[i]) + '">' + KAPITLER[i].kode + '</a>' : '') + '</div></div>' +
             '<div class="status" role="group" aria-label="Status">' + k('lost', 'Løst', 's-lost') + k('usikker', 'Usikker', 's-usikker') + k('ikke', 'Ikke gjort', 's-ikke') + '</div>' +
             (o.notat ? '<p class="notat">' + esc(o.notat) + '</p>' : '') + '</div>';
         }).join('') || '<p>Ingen oppgaver passer filteret.</p>';
@@ -544,7 +727,7 @@
   var indeks = null;
   function byggIndeks() {
     if (indeks) return Promise.resolve(indeks);
-    var kilder = KAPITLER.map(function (k) { return { sti: 'content/' + k.id + '.md', lenke: '#/kapittel/' + k.id, tittel: k.tittel }; });
+    var kilder = KAPITLER.map(function (k) { return { sti: 'content/' + k.id + '.md', lenke: lenke(k), tittel: (k.del === 'start' ? '' : k.kode + ' ') + k.tittel }; });
     Object.keys(SIDER).forEach(function (n) {
       kilder.push({ sti: 'content/' + n + '.md', lenke: n === 'formelark' ? '#/formelark' : '#/side/' + n, tittel: SIDER[n] });
     });
@@ -555,7 +738,7 @@
       alle.forEach(function (a) {
         var brukt = {}, overskrift = a.k.tittel, anker = '', tekst = [];
         function lagre() {
-          var t = tekst.join(' ').replace(/[`*_>|#$\\]/g, ' ').replace(/\s+/g, ' ').trim();
+          var t = tekst.join(' ').replace(/\[!\w+\]/g, ' ').replace(/[`*_>|#$\\]/g, ' ').replace(/\s+/g, ' ').trim();
           if (t) indeks.push({ lenke: a.k.lenke + (anker ? '/' + anker : ''), kilde: a.k.tittel, overskrift: overskrift, tekst: t });
           tekst = [];
         }
@@ -612,6 +795,12 @@
     var p;
     if (!h) { markerAktiv('hjem'); p = visHjem(); }
     else if (d[0] === 'kapittel') { markerAktiv('kapittel', d[1]); p = visKapittel(d[1], d[2]); }
+    else if ((d[0] === 'teori' || d[0] === 'lab') && !d[1]) { markerAktiv(d[0] + '-indeks'); p = visDelIndeks(d[0]); }
+    else if (d[0] === 'teori' || d[0] === 'lab') {
+      var kk = finnKode(d[1]);
+      if (kk && kk.del === d[0]) { markerAktiv(d[0], kk.id); p = visKapittel(kk.id, d[2]); }
+      else { markerAktiv(''); feil('Fant ikke kapittel «' + d[1] + '».'); }
+    }
     else if (d[0] === 'side') { markerAktiv('side', d[1]); p = visSide(d[1], d[2]); }
     else if (d[0] === 'formelark') { markerAktiv('formelark'); p = visSide('formelark', d[1]); }
     else if (d[0] === 'plan') { markerAktiv('plan'); p = visPlan(); }
@@ -646,7 +835,7 @@
 
   // Hjelpere som øvingsdelen (ov.js) bruker
   window.TTK = {
-    KAPITLER: KAPITLER, lager: lager, esc: esc, slug: slug, vis: vis, hent: hent, hentBuffret: hentBuffret,
+    KAPITLER: KAPITLER, lenke: lenke, finnKode: finnKode, lager: lager, esc: esc, slug: slug, vis: vis, hent: hent, hentBuffret: hentBuffret,
     rendreMarkdown: rendreMarkdown, etterbehandle: etterbehandle, mestringFarge: mestringFarge
   };
   byggSidemeny();
