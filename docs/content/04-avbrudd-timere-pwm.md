@@ -184,7 +184,7 @@ void tikk_init(void) {                                     /* 8 MHz / 64 / 1250 
 - **RTOS** kan være nyttig i komplekse industrielle styringer, men er ikke nødvendig for å møte harde sanntidskrav (eksamen 2022 Q1 og 2023 Q1).
 - **Jitter**: ISR-er som er korte og ikke-blokkerende, gir jevn timing (oppgaveteksten i 2025 Q13).
 
-⚠️ Usikker: Forelesningene jeg har lest, går ikke nærmere inn på teori om schedulere (prioritetsbaserte schedulere, RMS/EDF). Jeg har ikke funnet slik teori i kildene.
+Scheduling nevnes i forelesningene bare som ett av bruksområdene for timere (periodiske, tidsstyrte avbrudd), og når CAN-ID-er fordeles etter frister. Teori om prioritetsbaserte schedulere (RMS/EDF) finnes ikke i forelesningene.
 
 ## PWM
 
@@ -264,7 +264,7 @@ int16_t MAX6666_Read(void)              /* °C * 100, f.eks. -2456 = -24,56 °C 
 
 **Andre måter å måle på**:
 
-- **Frekvens ved telling** (2024 Q11): La sensoren klokke Timer1 via T1-pinnen (ekstern klokke, CS12:0 = 111 for stigende flanke). I 10 Hz-ISR-en leses TCNT1, og telleren nullstilles. Frekvensen er antall·10 Hz. At CS12:0 = 111 gir ekstern klokke på stigende flanke, står i tabell 57. ⚠️ Usikker: Hvilke alternativer LF krysset av, vises ikke som tekst. Spørsmålet om «instantan måling» peker på input capture på en 16-bit timer.
+- **Frekvens ved telling** (2024 Q11): La sensoren klokke Timer1 via T1-pinnen (ekstern klokke, CS12:0 = 111 for stigende flanke, tabell 57). Fasiten i LF: `volatile uint16_t count`, `uint32_t light`, `DDRB &= ~(1<<DDB1)` (T1-pinnen som inngang), `TCCR1A = 0x00`, `TCCR1B = (1<<CS10)|(1<<CS11)|(1<<CS12)`. I Timer0-ISR-en på 10 Hz: `count = TCNT1; TCNT1 = 0;`. I main: `light = count*10;`. For *instantan* måling (periode per puls) er fasiten «input capture på en av 16-bit-timerne».
 - **Telle pulser med ICP** (2023 Q14): `flowCounter++` i CAPT-ISR-en. TOV1 hvert sekund kopierer og nullstiller telleren. Q = f/6,6 l/min, og forbruket øker med Q/60 liter per sekund. Flyttallsberegningen gjøres i main.
 - **Analog komparator** (2023 Q15, LMT01): AIN1 mot intern båndgap på 1,1 V (`ACBG`), avbrudd på stigende flanke (`ACIS1:0 = 11`). Compare A på Timer1 104 ms etter TOV avslutter målingen: OCR1A = 6815 ved 65,536 tikk/ms. Temperaturen er T = PC·0,0625 − 50 °C. Shuntmotstanden velges mellom 8,8 kΩ (1,1 V/125 µA) og 24 kΩ ((5 − 2) V/125 µA), og LF valgte 12 kΩ.
 - **LiDAR** (2021 P1c): Pulsbredden er 10 µs/cm. Med 8 MHz/8 er ett tikk 1 µs, så avstanden er tikk/10 cm. Gyldig område er 5 cm–40 m. Timer3 med ICP3 og bytte av flanke.
@@ -292,12 +292,13 @@ int16_t MAX6666_Read(void)              /* °C * 100, f.eks. -2456 = -24,56 °C 
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `Lecture_5_Sep11.pdf` (lysbilde 9–15)
 - `Lecture_6_Sep23.pdf` (lysbilde 3–10)
 - `TTK4155 Lab Lecture 2.pdf` (klokke til ADC, kort om T/C)
 - `TTK4155 Lab Lecture 4.pdf` (PWM og servo)
 - Labmanual 2.2.5 (s. 19–21)
-- Eksamen 2021–2025 med LF (se tabellene)
+- Eksamen 2021–2025 med LF (se tabellene). Nedtrekksfasiten i 2024 Q10–Q12 er lest i `LF_byggern_h24.pdf`
+- Søk i `Lecture_1`–`Lecture_14` etter scheduling-teori (bare nevnt i L5/L6 og L7/L8)
 - `Microcontroller ATmega162.pdf` (s. 14, 57, 85, 102, 109, 130–132, 149–156)
