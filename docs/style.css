@@ -650,3 +650,86 @@ mark { background: var(--warn-soft); color: inherit; padding: 0 .1em; border-rad
   .artikkel pre { white-space: pre-wrap; border-color: #999; font-size: 8pt; }
   a { color: #000; text-decoration: none; }
 }
+
+/* ---------- Teori- og labsider (felles mal) ---------- */
+.kap-hode { margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.artikkel h1.kap-tittel { font-size: 32px; margin: 0 0 10px; }
+.kap-ingress { margin: 0 0 16px; }
+.kap-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; font-family: var(--font-ui); }
+.kchip {
+  display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 13.5px; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  text-decoration: none; cursor: pointer;
+}
+.kchip strong { color: var(--ink); font-weight: 600; }
+.kchip:hover { border-color: var(--line-strong); color: var(--ink); }
+.kchip.er-lest { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.kap-rel { display: grid; gap: 8px; font-family: var(--font-ui); font-size: 14px; }
+.rel-rad { display: grid; grid-template-columns: 110px 1fr; align-items: start; gap: 10px; }
+.rel-navn { color: var(--ink-3); padding-top: 4px; }
+.rel-verdi { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.rel-chip {
+  display: inline-block; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--accent);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 3px 9px; text-decoration: none;
+}
+.rel-chip:hover { background: var(--accent-soft); }
+.rel-dok { color: var(--ink-2); border-bottom: 1px dotted var(--line-strong); font-size: 13.5px; }
+
+/* Bokser: > [!mal|eksamen|lab|formel|obs] Tittel */
+.artikkel .callout {
+  margin: 1.4em 0; padding: 14px 18px 12px; border-left: 4px solid var(--ck, var(--accent));
+  background: linear-gradient(90deg, var(--cb, var(--accent-soft)), var(--surface) 85%);
+  border-radius: 0 var(--r-md) var(--r-md) 0; font-size: .97em;
+}
+.artikkel .callout > :last-child { margin-bottom: 0; }
+.artikkel .callout ul, .artikkel .callout ol { margin-bottom: .4em; }
+.callout-title { font-family: var(--font-ui); font-weight: 600; font-size: 15px; color: var(--ck, var(--accent)); margin-bottom: 6px; }
+.callout-mal { --ck: #1f7a66; --cb: #e4f3ef; }
+.callout-eksamen { --ck: #9a5b00; --cb: #fcf1de; }
+.callout-lab { --ck: #33508c; --cb: #e7edf8; }
+.callout-formel { --ck: #6a3d9a; --cb: #f0e9f8; }
+.callout-obs { --ck: #b3261e; --cb: #fbe9e7; }
+[data-tema="mork"] .callout-mal { --ck: #6fd0b5; --cb: #16332c; }
+[data-tema="mork"] .callout-eksamen { --ck: #f0c36b; --cb: #392d14; }
+[data-tema="mork"] .callout-lab { --ck: #a3b9ee; --cb: #233154; }
+[data-tema="mork"] .callout-formel { --ck: #c9a6f0; --cb: #2c2140; }
+[data-tema="mork"] .callout-obs { --ck: #ff8f84; --cb: #3d1d1d; }
+
+/* Neste steg og kilder */
+.neste-steg { margin: 2.4em 0 0; font-family: var(--font-ui); }
+.neste-steg h2 { font-size: 20px; margin: 0 0 12px; padding-bottom: .3em; border-bottom: 1px solid var(--line); }
+.ns-kol { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; }
+.neste-steg h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin: 0 0 8px; }
+.neste-steg ul { list-style: none; padding: 0; margin: 0; }
+.neste-steg li { margin: 0 0 8px; font-size: 14.5px; line-height: 1.4; }
+.ns-id { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--accent); margin-right: 4px; }
+.kilder-seksjon { margin-top: 2.2em; font-family: var(--font-ui); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.kilder-seksjon h2 { font-size: 18px; }
+.kilder-seksjon code { font-size: 12.5px; }
+
+/* Indekssidene #/teori og #/lab */
+.del-liste { list-style: none; padding: 0; margin: 18px 0 0; border-top: 1px solid var(--line); }
+.del-liste li a {
+  display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: start;
+  padding: 16px 8px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink);
+}
+.del-liste li a:hover { background: var(--surface); }
+.dl-kode { font-family: var(--font-ui); font-weight: 700; color: var(--accent); font-size: 16px; }
+.dl-tekst strong { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 17px; margin-bottom: 4px; }
+.dl-ingress { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.dl-status { display: grid; justify-items: end; gap: 4px; font-family: var(--font-ui); font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.dl-lest { color: var(--ok); font-weight: 600; }
+
+/* Sidemenyen: kode + navn + lest-hake */
+.sidemeny h2 a { color: inherit; text-decoration: none; }
+.sidemeny h2 a:hover, .sidemeny h2 a.aktiv { color: var(--accent); }
+.kapliste .nr { width: 2.4rem; font-weight: 600; font-size: 13.5px; }
+.kapliste .kap-navn { flex: 1; }
+.lest-hake { color: var(--ok); margin-left: 6px; font-size: 13px; }
+@media (max-width: 640px) {
+  .rel-rad { grid-template-columns: 1fr; gap: 4px; }
+  .del-liste li a { grid-template-columns: 40px 1fr; }
+  .dl-status { grid-column: 2; justify-items: start; grid-auto-flow: column; gap: 12px; }
+  .artikkel h1.kap-tittel { font-size: 25px; }
+}
+@media print { .kap-chips, .kap-rel, .neste-steg { display: none !important; } }
