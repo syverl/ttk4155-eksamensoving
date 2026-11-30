@@ -448,7 +448,8 @@ mark { background: var(--warn-soft); color: inherit; padding: 0 .1em; border-rad
 .merke-type { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
 .merke-id { font-family: var(--font-mono); font-size: 12px; }
 .merke-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
-.merke-feil { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.merke-feil .spi-figur { min-width: 0; max-width: 560px; }
+ad); color: var(--bad); }
 .op-tekst { font-size: 16.5px; line-height: 1.55; margin: 0 0 14px; }
 .op-tekst p { margin: 0 0 10px; }
 .op-hint { font-size: 14px; color: var(--ink-3); margin: 0 0 10px; }
