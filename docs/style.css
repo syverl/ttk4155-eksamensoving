@@ -448,8 +448,7 @@ mark { background: var(--warn-soft); color: inherit; padding: 0 .1em; border-rad
 .merke-type { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
 .merke-id { font-family: var(--font-mono); font-size: 12px; }
 .merke-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
-.merke-feil .spi-figur { min-width: 0; max-width: 560px; }
-ad); color: var(--bad); }
+.merke-feil { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .op-tekst { font-size: 16.5px; line-height: 1.55; margin: 0 0 14px; }
 .op-tekst p { margin: 0 0 10px; }
 .op-hint { font-size: 14px; color: var(--ink-3); margin: 0 0 10px; }
@@ -503,7 +502,7 @@ ad); color: var(--bad); }
 /* Figurer (SVG) */
 .figur-ramme { overflow-x: auto; margin: 4px 0 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 10px; }
 .figur { display: block; width: 100%; min-width: 620px; height: auto; font-family: var(--font-ui); }
-.spi-figur { min-width: 480px; max-width: 560px; }
+.spi-figur { min-width: 0; max-width: 560px; }
 .fig-luke rect { fill: var(--surface-2); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; }
 .fig-luke circle { fill: var(--accent); }
 .fig-nr { fill: var(--accent-ink); font-size: 11px; font-weight: 700; }
