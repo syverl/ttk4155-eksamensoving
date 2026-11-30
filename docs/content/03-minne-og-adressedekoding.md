@@ -1,10 +1,6 @@
 # 03 Minne, ekstern buss og adressedekoding
 
-**Kilder:** `TTK4155 Lab Lecture 2.pdf` (seksjon «Exercise 2», lysbilde ca. 7–18), labmanual 6.1.5 kap. 3.2 (s. 29–33), eksamen 2021 P2b, 2022 Q4–Q5, 2023 Q3, 2024 Q1, 2025 Q2 med LF, Catsoulis kap. 15 (via leselista: «studer AVR-eksempelet med minnekart og ekstern buss»), ATmega162-databladet (s. 26–32), `SRAM IDT_7164SL.pdf`, `Latch_sn74als573c.pdf`, `sram_test.c`.
-
 ## Minnekart for ATmega162
-
-LL2, labmanual s. 29:
 
 ```
 Adresse          Innhold
@@ -15,11 +11,9 @@ Adresse          Innhold
 0x0500-0xFFFF    ekstern minne og I/O (via XMEM)
 ```
 
-Adressene **0x0000–0x04FF (1280 adresser)** er interne og kan ikke nås eksternt. Ved tilgang dit driver AVR-en verken /RD eller /WR på den eksterne bussen (LF 2021 P2b, med henvisning til databladet s. 27).
+Adressene **0x0000–0x04FF (1280 adresser)** er interne og kan ikke nås eksternt. Ved tilgang dit driver AVR-en verken /RD eller /WR på den eksterne bussen (LF 2021 P2b).
 
 ## Ekstern minnebuss (XMEM)
-
-Labmanual s. 29–30, LL2:
 
 | Signal | Pinne | Funksjon |
 | --- | --- | --- |
@@ -30,12 +24,12 @@ Labmanual s. 29–30, LL2:
 | /RD | PD7 | lesestrobe. Fallende flanke: enheten legger data ut. Stigende flanke: MCU leser |
 
 - **Slå på** med bit `SRE` i `MCUCR`.
-- **JTAG** bruker PC4–PC7 (A12–A15). Med `XMM2:0 = 100` i `SFIOR` frigjøres disse pinnene, og den eksterne bussen får **12 bit (4 kB)**. Adressene er fortsatt gyldige internt, men de øverste bitene kommer ikke ut på pinnene (labmanual s. 30).
-- **Latch** (74ALS573, 8-bit D-latch) holder lav adressebyte mens AD0–7 bærer data. Den demultiplekser bussen (labmanual s. 30). Når LE er høy, følger utgangene inngangene (transparent). Når LE går lav, holdes verdien. /OE setter utgangene i høyimpedans (databladet). ALE kobles altså til LE.
-- `XMBK = 1` holder siste verdi på linjene (busskeeper) (LL2).
-- Databladet s. 27: Når ALE går fra høy til lav, ligger det en gyldig adresse på AD7:0, og ALE er lav under dataoverføringen. Når XMEM er på, gir også interne tilganger aktivitet på adresse-, data- og ALE-pinnene, men /RD og /WR toggler ikke da.
+- **JTAG** bruker PC4–PC7 (A12–A15). Med `XMM2:0 = 100` i `SFIOR` frigjøres disse pinnene, og den eksterne bussen får **12 bit (4 kB)**. Adressene er fortsatt gyldige internt, men de øverste bitene kommer ikke ut på pinnene.
+- **Latch** (74ALS573, 8-bit D-latch) holder lav adressebyte mens AD0–7 bærer data. Den demultiplekser bussen. Når LE er høy, følger utgangene inngangene (transparent). Når LE går lav, holdes verdien. /OE setter utgangene i høyimpedans. ALE kobles altså til LE.
+- `XMBK = 1` holder siste verdi på linjene (busskeeper).
+- Når ALE går fra høy til lav, ligger det en gyldig adresse på AD7:0, og ALE er lav under dataoverføringen. Når XMEM er på, gir også interne tilganger aktivitet på adresse-, data- og ALE-pinnene, men /RD og /WR toggler ikke da.
 
-**Pinner som frigjøres** (XMM2:0 i SFIOR, tabell 4):
+**Pinner som frigjøres** (XMM2:0 i SFIOR):
 
 | XMM2:0 | Høye adressebit | Frigjorte pinner |
 | --- | --- | --- |
@@ -48,7 +42,7 @@ Labmanual s. 29–30, LL2:
 | 110 | 2 | PC7–PC2 |
 | 111 | 0 | hele port C |
 
-**Busstiming** (forenklet etter LL2, skrive- og lesesyklus):
+**Busstiming** (forenklet, skrive- og lesesyklus):
 
 ```
           T1        T2        T3        T4
@@ -63,7 +57,7 @@ AD7:0  ==X adr lav X--- Z ---X= data inn =X  (les)
 
 ⚠️ Usikker: Den nøyaktige plasseringen av flankene i T1–T4 står i en figur i LL2 og i databladet («External Memory Interface»), som jeg ikke har tolket i detalj. Hovedrekkefølgen er sikker: adresse og ALE, så data og strobe.
 
-**Wait states**: Ekstra klokkesykluser på bussen for trege minner og I/O-enheter. Det var et sant/usant-utsagn i 2022 og 2023. ATmega162 har fire valg per sektor, satt med SRWn1:0 (tabell 3, s. 31):
+**Wait states**: Ekstra klokkesykluser på bussen for trege minner og I/O-enheter. Det var et sant/usant-utsagn i 2022 og 2023. ATmega162 har fire valg per sektor, satt med SRWn1:0:
 
 | SRWn1:0 | Wait states |
 | --- | --- |
@@ -76,7 +70,7 @@ Det eksterne minnet kan deles i en nedre og en øvre sektor (SRL2:0) med hver si
 
 ## Minnekartlagt I/O (MMIO)
 
-Fra MCU-ens side er adresserommet én sammenhengende blokk. Fysisk kan SRAM, ADC (MAX156), CAN-kontroller (SJA1000), LCD m.m. ligge der. Tilgang skjer med vanlige les og skriv gjennom en **`volatile`-peker**, slik at kompilatoren ikke optimaliserer bort lesinger (labmanual s. 29–31).
+Fra MCU-ens side er adresserommet én sammenhengende blokk. Fysisk kan SRAM, ADC (MAX156), CAN-kontroller (SJA1000), LCD m.m. ligge der. Tilgang skjer med vanlige les og skriv gjennom en **`volatile`-peker**, slik at kompilatoren ikke optimaliserer bort lesinger.
 
 ```c
 /* Egen skisse: SRAM i labben ligger fra 0x1800 (2 KiB), ADC fra 0x1000 */
@@ -100,15 +94,15 @@ uint16_t sram_selvtest(void) {          /* skriv et mønster og les det tilbake 
 }
 ```
 
-Labmanualen har et eget SRAM-testprogram (s. 32) med tilfeldige verdier. Det ligger også i Canvas som `sram_test.c` (og `sram_test_cr.c`, som bruker `\r\n` for terminaler som trenger linjeskift med CR). Det tester 2 KB fra 0x1800 i to faser. I **skrivefasen** skrives en pseudotilfeldig verdi, og den leses tilbake med en gang. I **lesefasen** settes `srand` til samme startverdi, og alt leses på nytt. Min tolkning er at den andre fasen er den viktige for adressefeil: Er en adresselinje død eller kortsluttet, havner flere adresser på samme fysiske celle. Skrivingen ser da riktig ut, men senere skrivinger overskriver tidligere verdier. Labmanualen sier at et lite antall feil på breadboard skyldes støy og ikke er noe å bekymre seg over.
+Labmanualen har et eget SRAM-testprogram med tilfeldige verdier. Det ligger også i Canvas som `sram_test.c` (og `sram_test_cr.c`, som bruker `\r\n` for terminaler som trenger linjeskift med CR). Det tester 2 KB fra 0x1800 i to faser. I **skrivefasen** skrives en pseudotilfeldig verdi, og den leses tilbake med en gang. I **lesefasen** settes `srand` til samme startverdi, og alt leses på nytt. Min tolkning er at den andre fasen er den viktige for adressefeil: Er en adresselinje død eller kortsluttet, havner flere adresser på samme fysiske celle. Skrivingen ser da riktig ut, men senere skrivinger overskriver tidligere verdier. Labmanualen sier at et lite antall feil på breadboard skyldes støy og ikke er noe å bekymre seg over.
 
 ## Adressedekoding
 
-Bare én enhet skal drive databussen om gangen. **Adressedekoderen** lager chip select (CS) ut fra de mest signifikante adressebitene (LL2, labmanual s. 30).
+Bare én enhet skal drive databussen om gangen. **Adressedekoderen** lager chip select (CS) ut fra de mest signifikante adressebitene.
 
 - **Full dekoding** bruker alle adressebitene, slik at hver enhet bare finnes på ett sted.
-- **Partiell (delvis) dekoding** bruker færre bit. Logikken blir enklere, men du får speilinger og sløser adresserom (labmanual s. 31).
-- **NAND** er universell, og alle uttrykk kan lages med bare NAND via De Morgan (labmanual s. 30). Labben bruker 74HC00.
+- **Partiell (delvis) dekoding** bruker færre bit. Logikken blir enklere, men du får speilinger og sløser adresserom.
+- **NAND** er universell, og alle uttrykk kan lages med bare NAND via De Morgan. Labben bruker 74HC00.
 
 **Oppskrift for minnekart fra logikk:**
 
@@ -137,11 +131,11 @@ A15 A14 A13
 | 2023 Q3 (6 p) | CS_SRAM = A15; CS_ADC = /A15·/A14·A13; CS_LCD = /A15·A14 | AVR reservert/fri 0x0000–0x1FFF (8 kB), ADC 0x2000–0x3FFF (8 kB), LCD 0x4000–0x7FFF (16 kB), SRAM 0x8000–0xFFFF (32 kB) |
 | 2022 Q5 (6 p) | logikk i figur | reservert/fri 0x0000–0x3FFF (16 kB), ADC 0x4000–0x7FFF (16 kB), SRAM 0x8000–0xFFFF (32 kB) |
 | 2021 P2b | 32 kB SRAM + SJA1000 CAN, færrest mulig adressesignaler | Reservert 0x0000–0x3FFF, CAN 0x4000–0x7FFF, SRAM 0x8000–0xFFFF. Aktiv lav: /CS_SRAM = /A15, /CS_CAN = /(/A15·A14). LF godtok også bare A15 *med forklaring* |
-| Lab (labmanual s. 31) | 12-bit buss, ADC + SRAM | ADC 0x1000–0x17FF, SRAM 0x1800–0x1FFF (A11 alene). Frivillig: ADC 0x1000–0x13FF, SRAM 0x1400–0x1FFF (3 KiB) |
+| Lab | 12-bit buss, ADC + SRAM | ADC 0x1000–0x17FF, SRAM 0x1800–0x1FFF (A11 alene). Frivillig: ADC 0x1000–0x13FF, SRAM 0x1400–0x1FFF (3 KiB) |
 
 ⚠️ Usikker: Logikken i 2022 Q5 og 2025 Q2 er figurer jeg ikke har lest. Svarene er hentet fra LF-teksten.
 
-**Regneeksempel fra labmanualen** (s. 31): Skriving av 0x51 til 0x183E gir 0x83E på den eksterne bussen fordi de 4 øverste bitene er maskert. ALE går høy, dekoderen aktiverer SRAM-ens CS, ALE går lav og latchen holder 0x3E. Deretter legges 0x51 på databussen, og /WR pulses.
+**Regneeksempel fra labmanualen**: Skriving av 0x51 til 0x183E gir 0x83E på den eksterne bussen fordi de 4 øverste bitene er maskert. ALE går høy, dekoderen aktiverer SRAM-ens CS, ALE går lav og latchen holder 0x3E. Deretter legges 0x51 på databussen, og /WR pulses.
 
 ## Vanlige feil
 
@@ -151,4 +145,17 @@ A15 A14 A13
 - Å blande sammen aktiv høy og aktiv lav chip select.
 - Kontrollbussen på ATmega162 er **/RD, /WR og ALE** (2022 Q4).
 - Partiell dekoding bruker de mest signifikante bitene av **adressebussen**, ikke databussen (2022 Q4 og 2023 Q2).
-- SRAM-en (IDT7164, 8K × 8) har to chip enable-pinner: **/CS1 er aktiv lav** og **CS2 er aktiv høy**. Kretsen går i standby når /CS1 er høy eller CS2 er lav (databladet). Den pinnen du ikke bruker, må kobles fast og ikke flyte (labmanual s. 33). Med 12-bit buss bruker labben bare 2 KB av de 8 KB.
+- SRAM-en (IDT7164, 8K × 8) har to chip enable-pinner: **/CS1 er aktiv lav** og **CS2 er aktiv høy**. Kretsen går i standby når /CS1 er høy eller CS2 er lav. Den pinnen du ikke bruker, må kobles fast og ikke flyte. Med 12-bit buss bruker labben bare 2 KB av de 8 KB.
+
+## Kilder
+
+Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+
+- `TTK4155 Lab Lecture 2.pdf` (seksjon «Exercise 2», lysbilde ca. 7–18)
+- Labmanual 6.1.5 kap. 3.2 (s. 29–33)
+- Eksamen 2021 P2b, 2022 Q4–Q5, 2023 Q3, 2024 Q1, 2025 Q2 med LF
+- Catsoulis kap. 15 (via leselista: «studer AVR-eksempelet med minnekart og ekstern buss»)
+- ATmega162-databladet (s. 26–32)
+- `SRAM IDT_7164SL.pdf`
+- `Latch_sn74als573c.pdf`
+- `sram_test.c`
