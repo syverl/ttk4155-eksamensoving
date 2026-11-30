@@ -44,7 +44,7 @@ Kilde: `Reading list and manual 2026.pdf` s. 1–4.
 | --- | --- |
 | `Linear_Reg.pdf` | s. 1–10 |
 | `Switching_Reg.pdf` | s. 30–39 |
-| `I2C_Specification.pdf` | kap. 1, 2, 3, 5. ⚠️ Usikker: Leselista oppgir «v2.1», men filen i Canvas er NXP UM10204 rev. 4 (2012), så kapittelnumrene kan avvike |
+| `I2C_Specification.pdf` | kap. 1, 2, 3, 5. Leselista viser til utgave 2.1, men filen i Canvas er NXP UM10204 rev. 4 (2012). I rev. 4 er kap. 1, 2, 3 og 5 innledningen, egenskapene, selve protokollen og busshastighetene |
 | `USB_Nutshell.pdf` | hovedtrekk, mer enn s. 18 er valgfritt |
 | `CAN_20B.pdf` | «det meste er relevant» |
 | `RS485_Design_Guide_TI.pdf` | hovedtrekk (8 s.) |
