@@ -56,25 +56,25 @@ Alt innhold på denne siden er mine egne oppsummeringer. **Originalfilene ligger
 | `A3959-Datasheet.pdf`, `arduino_due_shield.pdf`, `encoder_re30e.pdf`, `Transistor MPSA56.pdf` | 08 |
 | `oled_controller_SSD1309.pdf`, `oled_mcot128064h1v-wm_w_init_example.pdf`, `mcp2515.h`, `fonts.h`, `lab-schedule.png` | 09 |
 | `BLE BT840F.pdf`, `microcontroller nRF52840.pdf` (oversikt) | 10 |
-| Lab-nettsiden (ttk4155.github.io/docs): utstyrsliste, motorskjold v26, IO-kort | 05, 08, 09 |
+| Lab-nettsiden (ttk4155.github.io/docs): utstyrsliste, motorskjold (DRV8871), IO-kort | 05, 08, 09 |
 | Labbens utdelte node 2-kode (github.com/TTK4155/node2): `can.c`, `can.h` og CMSIS-headerne | 07 (CAN-klokke), kodearenaen (SAM3X-fasitene er kompilert mot headerne, som ikke ligger i dette repoet) |
 | Eksamenskopiene i Filer (`TTK4155_Exam_Dec25.pdf` m.fl.) | samme filer som i modulen, allerede brukt |
 
 ## Ikke lest eller bare delvis lest
 
+Figurene i eksamenssettene (dekodingslogikk, SPI- og CAN-bølgeformer, blokkdiagrammer og regulatorskjemaer) og den grafisk markerte fasiten for nedtrekk og avkryssing i LF 2022–2025 ble lest 30.11.2026. Svarene i kapitlene er kontrollert mot dem.
+
 | Fil / ressurs | Status | Årsak |
 | --- | --- | --- |
 | ProcessorBasics 1 og 2 (Panopto) | ikke lest | video |
 | Figurer i forelesningene (særlig L2, L3, L8, L9) | bare teksten | lysbildene er mest bilder (CAN-ramme, feilmoduser, I2C-timing, SPI-modi) |
-| Figurer i eksamenssettene (dekodingslogikk 2022/2025, SPI- og CAN-bølgeformer, blokkdiagrammer, regulator-skjema) | ikke lest | bilder. Svarene er hentet fra LF-teksten |
-| Riktig valg i nedtrekk og avkryssing, LF 2022–2024 | ikke synlig som tekst | markert grafisk. Mine svar er merket ⚠️ |
 | `CAN_20B.pdf` | delvis | detaljer om overload og remote frame, og del A, er ikke lest |
 | `I2C_Specification.pdf` | delvis | elektriske spesifikasjoner (kap. 6–7) er ikke lest |
 | `USB_Nutshell.pdf` | delvis | s. 6–30 er ikke lest (leselista sier at mer enn s. 18 er valgfritt) |
 | `Linear_Reg.pdf`, `Switching_Reg.pdf` | delvis | bare sidene leselista prioriterer |
 | `RS485_Design_Guide_TI.pdf` | nesten helt | |
 | `Microcontroller ATmega162.pdf` (ca. 300 s.), `Atmel-11057-…SAM3X-SAM3A_Datasheet.pdf` (1459 s.), `microcontroller nRF52840.pdf` (551 s.) | målrettet | bare sidene som er sitert i kapitlene (oversikt, minne, avbrudd, timere, SPI, USART, PID-tabell). Resten er referansestoff |
-| `TXB0108`, `74HC00`, `AT90USB1287`, `TSHA5200` | bare forside/oversikt | lite eksamensrelevant. ⚠️ Usikker: rollen til AT90USB1287 i labben står ikke i kildene |
+| `TXB0108`, `74HC00`, `AT90USB1287`, `TSHA5200` | bare forside/oversikt | lite eksamensrelevant. AT90USB1287 er MCU-en på det eldre «USB multifunction card», som labmanualen 3.9 (s. 50) nevner som mål for frivillige utvidelser (skjerm via RS232/SPI/CAN → AT90USB128 → OLED) |
 | Arduino Due-skjema og pinout-tegning | ikke lest i detalj | tegninger. Pinnene i kap. 08 er hentet fra skjold-dokumentasjonen |
 | `TouchToPWM.hex`, `arm-eabi-*` | ikke lest | binærfiler og verktøykjede, ikke lesestoff |
 | Lab Exam Schedule, Lab Groups, `ttk4155-lab-map.png` | ikke brukt | administrativt og inneholder navn |
