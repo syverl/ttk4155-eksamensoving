@@ -39,11 +39,11 @@
   }
   function kapNavn(id) {
     var k = t().KAPITLER.filter(function (x) { return x.id === id; })[0];
-    return k ? k.id.slice(0, 2) + ' ' + k.tittel : id;
+    return k ? k.kode + ' ' + k.tittel : id;
   }
   function teoriLenke(kap, anker) {
     if (!kap) return '';
-    return '<a class="teori-lenke" href="#/kapittel/' + kap + (anker ? '/' + t().slug(anker) : '') + '">Les teorien i ' + esc(kapNavn(kap)) + ' →</a>';
+    return '<a class="teori-lenke" href="' + t().lenke(kap, anker ? t().slug(anker) : '') + '">Les teorien i ' + esc(kapNavn(kap)) + ' →</a>';
   }
 
   /* Tolker et svar som tall. Godtar 0x1A, 1Ah, 0b101, komma som desimaltegn, prefiksene k, M, m, µ/u,
@@ -699,6 +699,7 @@
   function visArena(d) {
     document.title = 'Øvingsarena – TTK4155';
     var fane = d[1] === 'gen' ? 'gen' : 'bank';
+    if (d[1] === 'kap' && d[2]) { filter = { kap: d[2], type: '', niva: '', status: '', side: 0 }; d = ['arena']; }
     return hentBank().then(function (bank) {
       t().vis('<div class="ov-side"><h1 class="side-tittel">Øvingsarena</h1><p class="ingress">' + bank.length +
         ' spørsmål av ulike typer, pluss generatorer som lager nye eksamensoppgaver med nye tall hver gang. Svarene dine lagres i nettleseren.</p>' +
@@ -718,7 +719,7 @@
     }
     function opt(v, tekst, valgt) { return '<option value="' + esc(v) + '"' + (v === valgt ? ' selected' : '') + '>' + esc(tekst) + '</option>'; }
     rot.innerHTML = '<div class="filtre">' +
-      '<label>Kapittel<select id="f-kap">' + opt('', 'Alle', filter.kap) + KAP.map(function (k) { return opt(k.id, k.id.slice(0, 2) + ' ' + k.tittel, filter.kap); }).join('') + '</select></label>' +
+      '<label>Kapittel<select id="f-kap">' + opt('', 'Alle', filter.kap) + KAP.map(function (k) { return opt(k.id, k.kode + ' ' + k.tittel, filter.kap); }).join('') + '</select></label>' +
       '<label>Type<select id="f-type">' + opt('', 'Alle', filter.type) + typer.map(function (k) { return opt(k, TYPE_NAVN[k], filter.type); }).join('') + '</select></label>' +
       '<label>Nivå<select id="f-niva">' + opt('', 'Alle', filter.niva) + [1, 2, 3].map(function (n) { return opt(String(n), NIVA_NAVN[n], filter.niva); }).join('') + '</select></label>' +
       '<label>Status<select id="f-status">' + opt('', 'Alle', filter.status) + opt('ny', 'Ikke besvart', filter.status) + opt('feil', 'Feil sist', filter.status) + opt('ok', 'Riktig', filter.status) + '</select></label>' +
@@ -1060,7 +1061,7 @@
         var qs = bank.filter(function (q) { return q.kap === k.id; }), b = 0, ok = 0;
         qs.forEach(function (q) { var s = st[q.id]; if (s) { b++; if (s.ok) ok++; } });
         var andel = qs.length ? ok / qs.length : 0, f = t().mestringFarge(andel);
-        return '<tr><td><a href="#/kapittel/' + k.id + '">' + esc(k.id.slice(0, 2) + ' ' + k.tittel) + '</a></td><td>' + qs.length + '</td><td>' + b + '</td><td>' + ok + '</td>' +
+        return '<tr><td><a href="' + t().lenke(k) + '">' + esc(k.kode + ' ' + k.tittel) + '</a></td><td>' + qs.length + '</td><td>' + b + '</td><td>' + ok + '</td>' +
           '<td><span class="ministolpe stor"><span style="width:' + Math.round(100 * andel) + '%;background:' + f.bg + '"></span></span> ' + Math.round(100 * andel) + ' %</td>' +
           '<td><button type="button" class="lenkeknapp ov-kap" data-kap="' + k.id + '">Øv</button></td></tr>';
       }).join('');
