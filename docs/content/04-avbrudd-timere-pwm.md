@@ -1,6 +1,13 @@
-# 04 Avbrudd, timere, PWM og scheduling
+# T04 Avbrudd, timere, PWM og scheduling
 
-> Dette er det viktigste kapittelet. Timer + ISR + hovedløkke har vært med i designcasen hvert år 2021–2025.
+> [!mal] Læringsmål
+> - Forklare avbruddsvektorer, prioritet og hva som skjer når en ISR kjøres
+> - Regne prescaler og OCR for en gitt frekvens i normal, CTC og PWM-modus
+> - Skrive mønsteret timer + ISR som setter flagg + hovedløkke
+> - Måle puls og frekvens med input capture, ekstern klokke eller telling
+
+> [!eksamen] Høyest prioritet
+> Timer + ISR + hovedløkke har vært med i designcasen hvert år 2021–2025, og designcasen ga 43–51 % av poengene i 2023–2025. Pulsmåling (input capture eller telling) har vært med i alle årene.
 
 ## Polling og avbrudd
 
@@ -289,6 +296,13 @@ int16_t MAX6666_Read(void)              /* °C * 100, f.eks. -2456 = -24,56 °C 
 - Å glemme å bytte ICES etter hver fangst, eller å trekke fra i feil rekkefølge.
 - Å regne fastpunkt i 16 bit: 40 000·t₁ flyter over. Bruk 32 bit og multipliser før du dividerer.
 - Servo: å styre på duty cycle i stedet for pulsbredde.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - CTC: f = F_CPU / (N·(1 + OCR)) for avbrudd. Med toggling av pinnen blir frekvensen halvparten.
+> - ISR-en skal være kort: sett et flagg (volatile) og la hovedløkka gjøre jobben.
+> - Delte 16-bit variabler må leses atomisk (slå av avbrudd rundt lesingen).
+> - Input capture gir tidsstempel på flanken. Periode = differansen mellom to tidsstempler.
+> - Frekvens ved telling: tell pulser i en fast port (f.eks. 0,1 s) og gang opp.
 
 ## Kilder
 
