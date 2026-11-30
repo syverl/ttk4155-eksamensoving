@@ -1,7 +1,5 @@
 # 05 A/D, D/A og analoge grensesnitt
 
-**Kilder:** `TTK4155 Lab Lecture 2.pdf` (seksjon Exercise 3: joystick og MAX156), `TTK4155 Lab Lecture 4.pdf` (IR og ADC på ATSAM), labmanual 3.3 (s. 34–35) og 3.7.3–3.7.4 (s. 45–46), eksamen 2025 Q1 + Q11, 2024 Q9, 2023 Q15, 2021 P1a med LF, Catsoulis kap. 13 (via leselista: «les hele, fokus på prinsipper»), `ADC MAX156CNG+(1).pdf`, `OpAmp MCP602.pdf`, `photodiode_PD202B.pdf`, ATSAM3X8E-databladet (s. 2), utstyrslista (itk.ntnu.no).
-
 ## Begreper for ADC (analog-to-digital converter)
 
 - **Oppløsning**: n bit gir 2ⁿ nivåer. Ett trinn (LSB) er V_ref/2ⁿ.
@@ -19,21 +17,21 @@ MAX156-databladet bruker 1 LSB = FS/256 = FS/2ⁿ med FS = V_REF i unipolar modu
 
 ## ADC-er i labben og på eksamen
 
-**MAX156** (node 1, LL2, labmanual s. 34–35):
+**MAX156** (node 1):
 
 - 4 kanaler, 8-bit SAR, parallell 8-bit databuss, ca. 3,6 µs konvertering per kanal.
 - Single-ended eller differensiell. Kretsen har aktiv lav /CS, og BUSY-utgang.
 - Kobles på XMEM som SRAM-en og trenger bare /CS fra adressedekoderen, ingen adresselinjer.
-- **Trenger ekstern klokke**. Den lages med en timer i CTC- eller PWM-modus med 50 % duty, innenfor toleransen i databladet (LL2).
-- Joysticken har to potensiometre (X, Y) og en knapp som trekker til jord (labmanual s. 34). Touch-flatene behandles av AVR128DA64 på IO-kortet og sendes ut som analoge signaler via DAC.
+- **Trenger ekstern klokke**. Den lages med en timer i CTC- eller PWM-modus med 50 % duty, innenfor toleransen i databladet.
+- Joysticken har to potensiometre (X, Y) og en knapp som trekker til jord. Touch-flatene behandles av AVR128DA64 på IO-kortet og sendes ut som analoge signaler via DAC.
 
-**Mer fra MAX156-databladet**:
+**Mer om MAX156**:
 - Alle 4 kanalene har egen track/hold og **samples samtidig** på den fallende flanken av /WR. Konverteringen (SAR) tar 3,6 µs per kanal, og resultatene lagres i en intern RAM.
 - Kretsen har intern 2,5 V referanse og kan kjøre unipolar eller bipolar, single-ended eller differensielt.
 - Konfigurasjonen skrives på databussen: D0–D2 = A0–A2 (kanal), D3 = PD (power down), D4 = INH, D5 = BIP, D6 = DIFF og D7 = ALL. Med INH = 1 oppdateres bare konfigurasjonen. Den siste skrivingen (INH = 0) starter konverteringen.
 - **BUSY** går lav under konverteringen. Etterpå leses resultatene med påfølgende /RD-pulser.
 
-**ATSAM3X8E sin interne ADC** (LL4, labmanual s. 46–47). Databladet s. 2 oppgir 16 kanaler, 12 bit og 1 Msps, og det finnes også en 2-kanals 12-bit DAC. Inngangsområdet er 0–3,3 V. Single-ended freerun er enklest. Registrene er ADC_MR, ADC_CHER, ADC_CR, ADC_CDR[n] og ADC_LCDR. ADC-en er en ekstrafunksjon, ikke periferi A/B (LL4 viser til seksjon 43.5.3).
+**ATSAM3X8E sin interne ADC**. Den har 16 kanaler, 12 bit og 1 Msps, og det finnes også en 2-kanals 12-bit DAC. Inngangsområdet er 0–3,3 V. Single-ended freerun er enklest. Registrene er ADC_MR, ADC_CHER, ADC_CR, ADC_CDR[n] og ADC_LCDR. ADC-en er en ekstrafunksjon, ikke periferi A/B.
 
 **MCP3004** (eksamen 2025 Q11): 4-kanals 10-bit ADC med SPI (modus 0 eller 3). En lesing er 3 byte på SPI. Egen versjon av driveren:
 
@@ -82,8 +80,6 @@ Med 12-bit ADC blir trinnet 4,1 A/4096 ≈ **1,0 mA per telling**.
 
 ## Signalkondisjonering
 
-Labmanual s. 45–47, LL4:
-
 - **Spenningsfølger** (op-amp med forsterkning 1) som buffer gir høy inngangs- og lav utgangsimpedans. Op-ampen i labben er MCP602: enkel forsyning 2,7–6 V, rail-to-rail utgang, inngangsområde som inkluderer jord, 2,8 MHz forsterkning × båndbredde. Databladet nevner selv «photo diode pre-amp» og «A/D converter driver» som bruksområder. Den brukes etter IR-fotodioden i labben og plasseres nær dioden for å redusere støy.
 - **RC-lavpass** for å filtrere støy. Et **digitalt filter** i programvaren tar resten (IR-målet: forsinkelse eller terskel mot sprett).
 - **Nivåtilpasning**: Ned fra 5 til 3,3 V kan gjøres med en spenningsdeler (1 kΩ/2 kΩ). Opp trengs en nivåomformer eller en rask optokobler. Analoge signaler tilpasses med op-amp-krets. **Kontroller alltid at signalet er innenfor 0–3,3 V før det kobles til ATSAM**.
@@ -93,8 +89,8 @@ Labmanual s. 45–47, LL4:
 
 - ATmega162 har ingen intern DAC.
 - **PWM + lavpass** fungerer som DAC: V_ut = D·V_pk. PWM-frekvensen må være mye høyere enn filterets knekkfrekvens. Valget er et kompromiss mellom rippel og respons, og en spenningsfølger buffer utgangen (LF 2021 P1a, se [kapittel 04](#/kapittel/04-avbrudd-timere-pwm)).
-- IO-kortet (AVR128DA64) bruker DAC for å sende touch-verdier analogt (labmanual s. 34).
-- **Motorstyring med PWM, H-bro og enkoder** (Catsoulis kap. 13) gjennomgås i [kapittel 08](#/kapittel/08-motorstyring-pid).
+- IO-kortet (AVR128DA64) bruker DAC for å sende touch-verdier analogt.
+- **Motorstyring med PWM, H-bro og enkoder** gjennomgås i [kapittel 08](#/kapittel/08-motorstyring-pid).
 
 ## Slik er det spurt om på eksamen
 
@@ -112,3 +108,18 @@ Labmanual s. 45–47, LL4:
 - Å glemme å maskere de udefinerte bitene i svaret fra en SPI-ADC (`& 0x03` for MCP3004).
 - Å koble 5 V-signaler direkte til ATSAM.
 - Å glemme at MAX156 trenger klokke fra en timer.
+
+## Kilder
+
+Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+
+- `TTK4155 Lab Lecture 2.pdf` (seksjon Exercise 3: joystick og MAX156)
+- `TTK4155 Lab Lecture 4.pdf` (IR og ADC på ATSAM)
+- Labmanual 3.3 (s. 34–35) og 3.7.3–3.7.4 (s. 45–46)
+- Eksamen 2025 Q1 + Q11, 2024 Q9, 2023 Q15, 2021 P1a med LF
+- Catsoulis kap. 13 (via leselista: «les hele, fokus på prinsipper»)
+- `ADC MAX156CNG+(1).pdf`
+- `OpAmp MCP602.pdf`
+- `photodiode_PD202B.pdf`
+- ATSAM3X8E-databladet (s. 2)
+- Utstyrslista (itk.ntnu.no)
