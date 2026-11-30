@@ -201,7 +201,7 @@ CNF1–3 kan bare skrives i configuration mode.
 **Eget regneeksempel** (ikke fra labkoden, sjekk mot handout før bruk). Med 125 kbit/s og 16 TQ per bit blir TQ = 0,5 µs. Delingen SYNC 1 + PROP 2 + PS1 7 + PS2 6 gir 16 TQ med samplepunktet etter 10/16 = 62,5 %.
 - MCP2515 med 16 MHz krystall: 2(BRP+1)/16 MHz = 0,5 µs gir BRP = 3. Da blir CNF1 = 0x03 (SJW = 1 TQ), CNF2 = 0x80 | (6<<3) | 1 = **0xB1** og CNF3 = **0x05**.
 - ATSAM med MCK = 84 MHz: (BRP+1)/84 MHz = 0,5 µs gir BRP = 41, PROPAG = 1, PHASE1 = 6 og PHASE2 = 5.
-- ⚠️ Usikker: Databladet nevner at CAN-kontrollerne på lavhastighetsbroen kan klokkes med MCK/2 eller MCK/4 (s. 39). Sjekk hvilken klokke labkoden bruker før du regner.
+- ⚠️ Usikker: Databladet nevner at CAN-kontrollerne på lavhastighetsbroen kan klokkes med MCK/2 eller MCK/4 (s. 39). I labbens utdelte node 2-kode (`can.c` i github.com/TTK4155/node2) sier kommentaren «DIV = 1 (can clk = MCK/2)», men selve verdien er stående igjen som en oppgave til studentene. Sjekk hvilken klokke din egen kode setter før du regner. Med MCK/2 = 42 MHz og TQ = 0,5 µs blir BRP = 20.
 
 ## MCP2515 i labben
 
