@@ -1,4 +1,13 @@
-# 07 CAN-bus (Controller Area Network)
+# T07 CAN-bus (Controller Area Network)
+
+> [!mal] Læringsmål
+> - Forklare hvorfor CAN er robust og egnet for distribuert sanntidsstyring
+> - Finne rekkefølgen meldinger sendes i ved arbitrering
+> - Sette inn og finne stuff-bit i en ramme
+> - Regne bit timing og registerverdier for MCP2515 og ATSAM3X8E
+
+> [!eksamen] Høyest prioritet utenom designcasen
+> CAN har kommet på alle eksamener 2021–2025: arbitreringsrekkefølge hvert år, bølgeform med stuffing (2023–2024) og sant/usant om egenskaper (10–15 p).
 
 ## Egenskaper
 
@@ -284,6 +293,13 @@ Begrens hvor ofte det sendes CAN-meldinger med en timer.
 - Å glemme IFS (3 bit) når du regner maks meldingsrate.
 - Å tro at CAN har nodeadresser, en klokkelinje eller en koordinator.
 - Å bare terminere i én ende, eller å ha ulik bit timing på nodene.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - Dominant = logisk 0 vinner over recessiv = 1. Laveste ID vinner arbitreringen uten tap.
+> - En node som allerede sender, blir ikke avbrutt av en ny melding med lavere ID.
+> - Etter 5 like bit settes inn et motsatt stuff-bit (SOF til og med CRC).
+> - En melding er sendt først når minst én annen node har kvittert (ACK).
+> - Alle noder må ha samme bit-tid og samme antall TQ per segment.
 
 ## Kilder
 
