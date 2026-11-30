@@ -1,4 +1,13 @@
-# 02 Mikrokontroller, GPIO, modulær C og debugging
+# T02 Mikrokontroller, GPIO, modulær C og debugging
+
+> [!mal] Læringsmål
+> - Forklare hva et innbygd system er, og hva som skiller en MCU fra en vanlig prosessor
+> - Sammenligne ATmega162 og ATSAM3X8E, og forklare Harvard, Von Neumann, RISC og CISC
+> - Sette, nullstille og teste bit i GPIO-registrene, og bruke volatile og static riktig
+> - Dele koden i drivere med tydelige grensesnitt, og velge mellom polling og avbrudd
+
+> [!eksamen] Lav til middels prioritet
+> Begrepsspørsmål (sant/usant om innbygde systemer, MCU, bussen og avbrudd) ga opptil 15 p i 2022–2023. C-detaljer som volatile og static kommer i flervalg og indirekte i all kode.
 
 ## Innvevde systemer
 
@@ -151,6 +160,13 @@ uint8_t can_motta(can_melding_t *m);         /* 1 = fikk */
 - Å glemme `volatile` på variabler som deles med en ISR.
 - Å koble 5 V-signaler direkte til ATSAM3X8E.
 - Å glemme å slå på periferiklokken i PMC, eller å la vakthunden resette kortet.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - En MCU har CPU, buss, minne og I/O på én brikke, og bruker vanligvis Flash som programminne.
+> - 8-bit MCU betyr 8-bit databredde, ikke 8-bit adressebuss.
+> - volatile: variabelen kan endres utenfor programflyten (ISR, maskinvare). Alle variabler som deles med en ISR, skal være volatile.
+> - Pipelining øker gjennomstrømningen, men gjør ikke hver instruksjon raskere.
+> - Polling er busy waiting. Avbrudd er riktig for I/O, men ISR-en må være kort.
 
 ## Kilder
 
