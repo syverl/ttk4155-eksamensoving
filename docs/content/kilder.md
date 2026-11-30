@@ -57,6 +57,7 @@ Alt innhold på denne siden er mine egne oppsummeringer. **Originalfilene ligger
 | `oled_controller_SSD1309.pdf`, `oled_mcot128064h1v-wm_w_init_example.pdf`, `mcp2515.h`, `fonts.h`, `lab-schedule.png` | 09 |
 | `BLE BT840F.pdf`, `microcontroller nRF52840.pdf` (oversikt) | 10 |
 | Lab-nettsiden (ttk4155.github.io/docs): utstyrsliste, motorskjold v26, IO-kort | 05, 08, 09 |
+| Labbens utdelte node 2-kode (github.com/TTK4155/node2): `can.c`, `can.h` og CMSIS-headerne | 07 (CAN-klokke), kodearenaen (SAM3X-fasitene er kompilert mot headerne, som ikke ligger i dette repoet) |
 | Eksamenskopiene i Filer (`TTK4155_Exam_Dec25.pdf` m.fl.) | samme filer som i modulen, allerede brukt |
 
 ## Ikke lest eller bare delvis lest
