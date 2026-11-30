@@ -1,4 +1,13 @@
-# 06 Serielle busser: SPI, I2C, UART/RS-232, RS-422/485, USB
+# T06 Serielle busser: SPI, I2C, UART/RS-232, RS-422/485, USB
+
+> [!mal] Læringsmål
+> - Lese MOSI og MISO fra en SPI-bølgeform i hver av de fire modiene
+> - Forklare I2C: to linjer, pull-up, adressering, ACK og start/stopp
+> - Regne UBRR og baudfeil for UART, og forklare forskjellen på UART og RS-232
+> - Sammenligne RS-232, RS-422, RS-485 og USB
+
+> [!eksamen] Høy prioritet
+> SPI har kommet hvert år 2022–2025 (bølgeform, egenskaper og driver, 5–8 p). I2C kom i 2023 og 2024.
 
 ## Oversikt over tilkoblinger
 
@@ -200,6 +209,13 @@ USB har ikke vært spurt om 2021–2025 i settene jeg har lest.
 - Å kalle RS-232 balansert. Det er RS-422 og RS-485 som er differensielle.
 - Å glemme terminering i begge ender på RS-485, eller å la to drivere være aktive samtidig.
 - Å glemme dummy-byte ved lesing over SPI.
+
+> [!eksamen] Eksamensrelevant oppsummering
+> - SPI: 3 felles linjer + én SS per slave, single-master, synkron og full dupleks. Ingen standardisert maks hastighet.
+> - Modus 0: sample på stigende flanke. Modus 1: sample på fallende. Les MSB først.
+> - I2C: 2 linjer (SDA, SCL) med pull-up, multi-master, avgrenset av start- og stoppbetingelser. 100 kbit/s standard, 400 kbit/s fast.
+> - UART: UBRR = F_CPU/(16·baud) − 1. RS-232 er den elektriske standarden og trenger nivåomformer.
+> - RS-422/485 er balanserte (differensielle). RS-232 er ikke.
 
 ## Kilder
 
