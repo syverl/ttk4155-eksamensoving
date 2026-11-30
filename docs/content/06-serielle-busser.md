@@ -57,7 +57,7 @@ MOSI  =X b7 X b6  X b5  X ...      ^ sample på hver stigende flanke
 | 2023 Q8 (5 p) | 0 | 01010111 | 11001101 |
 | 2022 Q12 (5 p) | 0 | 11011010 | 11110000 |
 
-⚠️ Usikker: Selve bølgeformene er figurer jeg ikke har sett. Svarene er hentet fra LF-teksten.
+Alle fire svarene er kontrollert mot bølgeformene i LF-ene. Modus 0 sampler på stigende SCK-flanke, modus 1 på fallende. Les av MOSI (master) og MISO (slave) ved hver av de åtte sampleflankene, MSB først.
 
 **SPI-driver for ATmega162** (egen versjon, oppgaven er eksamen 2025 Q11: modus 0, f_SCK = f_CPU/4, /SS på PB4):
 
@@ -114,9 +114,9 @@ SDA  ‾‾\____X A6 X A5 X … X R/W X ACK X ... __/‾‾
        ^START (SDA ned mens SCL høy)          ^STOP (SDA opp mens SCL høy)
 ```
 
-**Eksamen 2024 Q6** (6 p): Svarene er mine valg fra nedtrekkslisten (⚠️ Usikker, LF viser ikke valget som tekst): **2** linjer, **multi-master**, **bidirectional**, **100** kbit/s Standard og **400** kbit/s Fast. Overføringene avgrenses av **start- og stoppbetingelser (conditions)**, ikke start- og stoppbit.
+**Eksamen 2024 Q6** (6 p), fasit fra LF: **2** linjer, **multi-master**, **bidirectional**, **100** kbit/s Standard og **400** kbit/s Fast. Overføringene avgrenses av **start- og stoppbetingelser (conditions)**, ikke start- og stoppbit.
 
-**Eksamen 2023 Q9** (3 p): Merk av master, slaver, **pull-up**-motstander, SCL og SDA. Distraktorene var MISO/MOSI, D+/D−, CAN H/L, pull-down og termineringsmotstander.
+**Eksamen 2023 Q9** (3 p), fasit fra LF: Master, Slave 1 og Slave 2 på de to linjene, **pull-up**-motstander fra begge linjene til forsyningen, linjene merket SCL/SDA og jordsymbolet på felles jord. Distraktorene var Repeater, Gateway, termineringsmotstander, debounce-motstander, pull-down-motstander, MISO/MOSI, D+/D− og «I2C H/L».
 
 **I2C sammenlignet med SPI**: I2C har færre ledere, adressering i protokollen og multi-master, men er tregere og halv dupleks. SPI er raskere og full dupleks, men trenger én CS per slave og har bare én master.
 
@@ -203,7 +203,7 @@ USB har ikke vært spurt om 2021–2025 i settene jeg har lest.
 
 ## Kilder
 
-Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merket ⚠️ i teksten.
+Stoffet i kapittelet bygger på disse kildene.
 
 - `Lecture_6_Sep23.pdf` (lysbilde 11–30)
 - `Lecture_7_Sep25.pdf` (lysbilde 2–19)
@@ -219,3 +219,4 @@ Stoffet i kapittelet bygger på disse kildene. Påstander som er usikre, er merk
 - Catsoulis kap. 7–11 (via leselista)
 - ATmega162-databladet (SPI s. 157–165, USART s. 166–191)
 - `RS232 Tranceiver MAX233(1).pdf`
+- LF-figurer og nedtrekksfasit: `TTK4155-suggested_solution-2022_comment.pdf` (Q12), `TTK4155-suggested-solution-autumn2023.pdf` (Q8–Q9), `LF_byggern_h24.pdf` (Q5–Q6), `TTK4155_Exam_Dec2025_Solution_comments.pdf` (Q6–Q7)
